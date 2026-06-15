@@ -1,0 +1,44 @@
+<div class="menu-item-card" [class.unavailable]="!menuItem.isAvailable">
+  <div class="menu-item-image">
+    <img [src]="menuItem.imageUrl || defaultImage" [alt]="menuItem.name">
+    <span *ngIf="!menuItem.isAvailable" class="unavailable-badge">Unavailable</span>
+  </div>
+  
+  <div class="menu-item-content">
+    <div class="menu-item-header">
+      <h3 class="menu-item-name">{{ menuItem.name }}</h3>
+      <span *ngIf="menuItem.category" class="menu-item-category">{{ menuItem.category }}</span>
+    </div>
+    
+    <p *ngIf="menuItem.description" class="menu-item-description">
+      {{ menuItem.description }}
+    </p>
+    
+    <div class="menu-item-footer">
+      <span class="price">
+        <span class="price-currency">₹</span>{{ menuItem.price | number:'1.2-2' }}
+      </span>
+      
+      <div class="menu-item-actions" *ngIf="menuItem.isAvailable">
+        <ng-container *ngIf="quantity === 0">
+          <button class="btn btn-primary btn-sm" (click)="onAddToCart()">
+            <span class="material-icons">add</span>
+            Add
+          </button>
+        </ng-container>
+        
+        <ng-container *ngIf="quantity > 0">
+          <div class="quantity-control">
+            <button class="quantity-btn" (click)="onDecrement()">
+              <span class="material-icons">remove</span>
+            </button>
+            <span class="quantity-value">{{ quantity }}</span>
+            <button class="quantity-btn" (click)="onIncrement()">
+              <span class="material-icons">add</span>
+            </button>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

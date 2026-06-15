@@ -1,0 +1,420 @@
+================================================================================
+                    DATA FLOW: /api/auth/register ENDPOINT
+================================================================================
+
+COMPLETE STEP-BY-STEP FLOW DIAGRAM:
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              CLIENT REQUEST                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  POST http://localhost:8080/api/auth/register                              │
+│                                                                              │
+│  Request Body (JSON):                                                       │
+│  {                                                                           │
+│    "name": "John Doe",                                                      │
+│    "email": "john@example.com",                                             │
+│    "password": "Password@123",                                              │
+│    "phone": "9876543210",                                                   │
+│    "address": "123 Main St"                                                 │
+│  }                                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         STEP 1: API GATEWAY ROUTING                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ • Port: 8080                                                                │
+│ • Service: api-gateway                                                      │
+│ • Matches route pattern: /api/auth/** → user-service                       │
+│ • Load Balancing: lb://user-service (discovers via Eureka)                 │
+│ • Authentication: JWT token (if required) validation                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│              STEP 2: SERVICE DISCOVERY (EUREKA REGISTRY)                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ • Gateway queries Eureka: GET http://eureka:8761/eureka/apps               │
+│ • Finds available instances of user-service                                 │
+│ • Result: user-service available at http://localhost:8081                  │
+│ • Load Balancer selects instance (round-robin by default)                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│         STEP 3: REQUEST FORWARDED TO USER-SERVICE (PORT 8081)              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ • URL: http://localhost:8081/api/auth/register                             │
+│ • Method: POST                                                              │
+│ • Headers: Content-Type: application/json                                  │
+│ • Body: UserRequestDTO (JSON)                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                 STEP 4: REQUEST HITS UserController                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ @PostMapping("/auth/register")                                             │
+│ public ResponseEntity<AuthResponseDTO> register(                            │
+│   @Valid @RequestBody UserRequestDTO request)                              │
+│                                                                              │
+│ ACTIONS:                                                                    │
+│ 1. Input Validation (Jakarta Validation):                                  │
+│    • @NotBlank: name, email, password required                             │
+│    • @Email: validates email format                                        │
+│    • @Size(min=6): password must be >= 6 chars                            │
+│    • @Pattern: phone must be 10 digits                                     │
+│                                                                              │
+│ 2. Log request: "Request received: name=John Doe, email=john@..."         │
+│                                                                              │
+│ 3. Delegate to UserService.register(request)                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                 STEP 5: UserService.register() METHOD                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ public AuthResponseDTO register(UserRequestDTO request)                    │
+│                                                                              │
+│ ACTION 1: Check for Duplicate Email                                        │
+│ ────────────────────────────────────                                       │
+│   • Call: userRepository.existsByEmail(request.getEmail())                 │
+│   • Query DB: SELECT COUNT(*) FROM users WHERE email = ?                   │
+│   • If exists → throw DuplicateResourceException                           │
+│   • If not exists → continue                                               │
+│                                                                              │
+│ ACTION 2: Create User Entity Object                                        │
+│ ───────────────────────────────────────                                    │
+│   User user = new User();                                                  │
+│   • user.setName(request.getName());                                       │
+│   • user.setEmail(request.getEmail());                                     │
+│   • user.setPassword(passwordEncoder.encode(request.getPassword()));       │
+│     (BCrypt encryption - 100-200ms operation)                              │
+│   • user.setPhone(request.getPhone());                                     │
+│   • user.setAddress(request.getAddress());                                 │
+│   • Default: user.setRole(Role.CUSTOMER)                                   │
+│   • Default: createdAt = LocalDateTime.now()                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│              STEP 6: PERSIST USER TO DATABASE (MySQL)                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ • Repository: UserRepository.save(user)                                    │
+│ • Database: microservicesarchitecure                                        │
+│ • Table: users                                                              │
+│                                                                              │
+│ SQL INSERT GENERATED:                                                       │
+│ INSERT INTO users (name, email, password, phone, address,                  │
+│                    role, created_at, updated_at)                           │
+│ VALUES (?, ?, ?, ?, ?, ?, ?, ?)                                           │
+│                                                                              │
+│ DATABASE RECORD SAVED:                                                      │
+│ id=1, name=John Doe, email=john@example.com,                              │
+│ password=$2a$10$...BCrypted, phone=9876543210,                             │
+│ address=123 Main St, role=CUSTOMER,                                        │
+│ created_at=2026-05-28T10:30:45, updated_at=2026-05-28T10:30:45            │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                  STEP 7: GENERATE JWT TOKEN (JwtUtil)                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ • Method: JwtUtil.generateToken(user.getEmail(), user.getRole())          │
+│                                                                              │
+│ JWT TOKEN STRUCTURE:                                                        │
+│ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9                                        │
+│ (Header: {"alg":"HS256","typ":"JWT"})                                      │
+│                                                                              │
+│ . eyJzdWIiOiJqb2huQGV4YW1wbGUuY29tIiwicm9sZSI6IkNVU1RPTUVSIiw...       │
+│ (Payload: {"sub":"john@example.com","role":"CUSTOMER","iat":1716880245    │
+│           , "exp":1716966645})                                              │
+│                                                                              │
+│ . SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c                             │
+│ (Signature: HMACSHA256 with secret key)                                    │
+│                                                                              │
+│ KEY INFO:                                                                   │
+│ • Secret Key: mySecretKeyForJWTTokenGenerationAndValidation123456789       │
+│ • Algorithm: HS256 (HMAC with SHA-256)                                    │
+│ • Issued At: 2026-05-28 10:30:45                                          │
+│ • Expiration: 24 hours later                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                 STEP 8: BUILD RESPONSE OBJECT                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ AuthResponseDTO response = new AuthResponseDTO()                           │
+│ • response.setToken(token)          // JWT token                           │
+│ • response.setTokenType("Bearer")   // Authorization type                  │
+│ • response.setUser(mapToResponse(user))  // UserResponseDTO               │
+│                                                                              │
+│ UserResponseDTO contains:                                                   │
+│ • id: 1                                                                    │
+│ • name: "John Doe"                                                         │
+│ • email: "john@example.com"                                                │
+│ • phone: "9876543210"                                                      │
+│ • address: "123 Main St"                                                   │
+│ • role: "CUSTOMER"                                                         │
+│ • createdAt: "2026-05-28T10:30:45.123"                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│              STEP 9: SEND HTTP RESPONSE BACK TO GATEWAY                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ HTTP Status: 201 CREATED                                                   │
+│ Content-Type: application/json                                             │
+│                                                                              │
+│ Response Body:                                                              │
+│ {                                                                           │
+│   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",                   │
+│   "tokenType": "Bearer",                                                   │
+│   "user": {                                                                │
+│     "id": 1,                                                               │
+│     "name": "John Doe",                                                    │
+│     "email": "john@example.com",                                           │
+│     "phone": "9876543210",                                                 │
+│     "address": "123 Main St",                                              │
+│     "role": "CUSTOMER",                                                    │
+│     "createdAt": "2026-05-28T10:30:45.123"                                │
+│   }                                                                         │
+│ }                                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│           STEP 10: API GATEWAY RELAYS RESPONSE TO CLIENT                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ • Response routed back through gateway                                      │
+│ • Original HTTP path restored: /api/auth/register                          │
+│ • Status Code: 201 CREATED                                                │
+│ • Response forwarded to client                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         CLIENT RECEIVES RESPONSE                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ HTTP/1.1 201 Created                                                       │
+│ Content-Type: application/json                                             │
+│                                                                              │
+│ {                                                                           │
+│   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",                   │
+│   "tokenType": "Bearer",                                                   │
+│   "user": {                                                                │
+│     "id": 1,                                                               │
+│     "name": "John Doe",                                                    │
+│     "email": "john@example.com",                                           │
+│     "phone": "9876543210",                                                 │
+│     "address": "123 Main St",                                              │
+│     "role": "CUSTOMER",                                                    │
+│     "createdAt": "2026-05-28T10:30:45.123"                                │
+│   }                                                                         │
+│ }                                                                           │
+│                                                                              │
+│ CLIENT USES TOKEN: Authorization: Bearer eyJhbGciOiJ...                   │
+│ for future authenticated API calls                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                              ERROR SCENARIOS
+================================================================================
+
+ERROR 1: Invalid Email Format
+Request: { "email": "invalid-email" }
+Response Code: 400 Bad Request
+{
+  "status": 400,
+  "message": "Invalid email format",
+  "field": "email"
+}
+
+ERROR 2: Email Already Registered
+Request: { "email": "existing@example.com" }
+Response Code: 409 Conflict
+{
+  "status": 409,
+  "message": "Email already registered"
+}
+
+ERROR 3: Password Too Short
+Request: { "password": "123" }
+Response Code: 400 Bad Request
+{
+  "status": 400,
+  "message": "Password must be at least 6 characters"
+}
+
+ERROR 4: Invalid Phone Number
+Request: { "phone": "12345" }
+Response Code: 400 Bad Request
+{
+  "status": 400,
+  "message": "Phone must be 10 digits"
+}
+
+ERROR 5: Missing Required Fields
+Request: { "name": "John" }
+Response Code: 400 Bad Request
+{
+  "status": 400,
+  "message": "Email is required"
+}
+
+ERROR 6: Database Connection Failed
+Response Code: 500 Internal Server Error
+{
+  "status": 500,
+  "message": "Database connection failed"
+}
+
+================================================================================
+                              COMPONENT DIAGRAM
+================================================================================
+
+                         ┌─────────────────┐
+                         │     CLIENT      │
+                         │  (Browser/App)  │
+                         └────────┬────────┘
+                                  │
+                    POST /api/auth/register
+                                  │
+                                  ▼
+                         ┌─────────────────────────────┐
+                         │   API GATEWAY (8080)        │
+                         │ Spring Cloud Gateway        │
+                         │ - Route matching            │
+                         │ - Service discovery         │
+                         │ - Load balancing            │
+                         │ - JWT validation (optional) │
+                         └──────────┬──────────────────┘
+                                    │
+                 Forward to lb://user-service
+                                    │
+                                    ▼
+                 ┌───────────────────────────────────┐
+                 │   USER-SERVICE (Port 8081)        │
+                 │                                   │
+                 │  ┌─────────────────────────────┐  │
+                 │  │  UserController             │  │
+                 │  │ @PostMapping(/auth/register)│  │
+                 │  │ - Validate input (Jakarta)  │  │
+                 │  │ - Delegate to service       │  │
+                 │  └──────────┬──────────────────┘  │
+                 │             │                     │
+                 │             ▼                     │
+                 │  ┌─────────────────────────────┐  │
+                 │  │  UserService                │  │
+                 │  │ - Check duplicate email     │  │
+                 │  │ - Encode password (BCrypt)  │  │
+                 │  │ - Generate JWT token        │  │
+                 │  │ - Build response            │  │
+                 │  └──────────┬──────────────────┘  │
+                 │             │                     │
+                 │             ▼                     │
+                 │  ┌─────────────────────────────┐  │
+                 │  │  UserRepository             │  │
+                 │  │ (Spring Data JPA)           │  │
+                 │  │ - save(user)                │  │
+                 │  │ - existsByEmail()           │  │
+                 │  └──────────┬──────────────────┘  │
+                 │             │                     │
+                 └─────────────┼─────────────────────┘
+                               │
+                               ▼
+                     ┌──────────────────────┐
+                     │  MySQL Database      │
+                     │  Host: localhost     │
+                     │  Port: 3306          │
+                     │  DB: microservices   │
+                     │  Table: users        │
+                     └──────────────────────┘
+
+================================================================================
+                         DATA TRANSFORMATION FLOW
+================================================================================
+
+JSON Input (String)
+        ↓
+Spring JSON Deserializer
+        ↓
+UserRequestDTO (Java Object)
+        ↓
+Input Validation (Jakarta Validation)
+        ↓
+UserService.register()
+        ↓
+Create User Entity
+        ↓
+Encode Password (BCrypt)
+        ↓
+Hibernate/JPA Persistence
+        ↓
+User persisted to Database
+        ↓
+Generate JWT Token
+        ↓
+Create AuthResponseDTO
+        ↓
+Create UserResponseDTO
+        ↓
+Spring JSON Serializer
+        ↓
+JSON Output (String) to Client
+
+================================================================================
+                         KEY SECURITY POINTS
+================================================================================
+
+1. PASSWORD ENCODING
+   • Algorithm: BCrypt
+   • Cost Factor: 10 (configurable)
+   • Time: 100-200ms per encoding (intentional slowness for security)
+   • Never stored in plain text
+   • Never transmitted in response
+
+2. JWT TOKEN
+   • Algorithm: HS256 (HMAC-SHA256)
+   • Secret: mySecretKeyForJWTTokenGenerationAndValidation123456789
+   • Expiration: 24 hours
+   • Contains: email, role, issued time, expiration time
+   • Signed with secret key on generation
+   • Verified with secret key on future requests
+
+3. INPUT VALIDATION
+   • Email format validation
+   • Phone number format validation
+   • Password length requirements
+   • Required fields enforcement
+
+4. DATABASE CONSTRAINTS
+   • Email: UNIQUE constraint (duplicate prevention)
+   • Email: NOT NULL constraint
+   • Password: NOT NULL constraint
+
+5. ERROR HANDLING
+   • No sensitive info in error messages
+   • Proper HTTP status codes
+   • Logging for audit trail
+
+================================================================================
+                         TIMING BREAKDOWN
+================================================================================
+
+Request Reception:        0ms (start)
+Input Validation:         1-2ms
+Duplicate Email Check:    5-10ms (DB query)
+Create User Object:       1ms
+Password Encoding:        100-200ms (BCrypt is intentionally slow)
+Save to Database:         10-50ms (INSERT query)
+JWT Token Generation:     2-5ms
+Build Response Object:    1ms
+Serialize to JSON:        2-3ms
+Return to Gateway:        5-10ms (network)
+                         ─────────────
+Total End-to-End Time:    150-300ms (typical)
+
+Critical Path: Password Encoding (BCrypt) accounts for ~70% of time
+
+================================================================================

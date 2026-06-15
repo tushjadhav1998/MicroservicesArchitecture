@@ -1,0 +1,406 @@
+.admin-orders {
+  padding: 1.5rem;
+}
+
+// Stats Row
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+  .material-icons {
+    font-size: 2.5rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+  }
+
+  .stat-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  &.pending .material-icons {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  &.active .material-icons {
+    background: #cce5ff;
+    color: #004085;
+  }
+
+  &.delivered .material-icons {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  &.cancelled .material-icons {
+    background: #f8d7da;
+    color: #721c24;
+  }
+}
+
+// Filters Section
+.filters-section {
+  background: white;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #f5f7fa;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #e0e0e0;
+
+  .material-icons {
+    color: #999;
+    margin-right: 0.5rem;
+  }
+
+  input {
+    border: none;
+    background: transparent;
+    flex: 1;
+    font-size: 0.95rem;
+    outline: none;
+
+    &::placeholder {
+      color: #999;
+    }
+  }
+}
+
+.status-filter {
+  padding: 0.65rem 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: white;
+  cursor: pointer;
+  min-width: 160px;
+
+  &:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+}
+
+.refresh-btn {
+  padding: 0.65rem;
+  border: none;
+  border-radius: 8px;
+  background: #667eea;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #5a6fd6;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+// States
+.loading-state,
+.error-state,
+.empty-state {
+  background: white;
+  border-radius: 12px;
+  padding: 3rem;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+  .material-icons {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    color: #666;
+    font-size: 1.1rem;
+  }
+}
+
+.loading-state .material-icons {
+  color: #667eea;
+}
+
+.error-state {
+  .material-icons {
+    color: #dc3545;
+  }
+
+  button {
+    margin-top: 1rem;
+    padding: 0.5rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    background: #667eea;
+    color: white;
+    cursor: pointer;
+  }
+}
+
+.empty-state .material-icons {
+  color: #ccc;
+}
+
+// Orders Table
+.orders-table-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+  }
+
+  th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  tbody tr:hover {
+    background: #fafafa;
+  }
+}
+
+.order-id {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.restaurant-name {
+  font-weight: 500;
+  color: #333;
+}
+
+.items-cell {
+  max-width: 200px;
+}
+
+.items-list {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.item-row {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.total-amount {
+  font-weight: 600;
+  color: #27ae60;
+}
+
+.address {
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #666;
+}
+
+.date {
+  color: #888;
+  font-size: 0.9rem;
+}
+
+// Status Badges
+.status-badge {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.status-pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-confirmed {
+  background: #cce5ff;
+  color: #004085;
+}
+
+.status-preparing {
+  background: #e2e3ff;
+  color: #3d3d9a;
+}
+
+.status-out-for-delivery {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-delivered {
+  background: #c3e6cb;
+  color: #0d5026;
+}
+
+.status-cancelled {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+// Action Buttons
+.actions {
+  white-space: nowrap;
+}
+
+.action-btn {
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin-right: 0.5rem;
+  transition: all 0.2s;
+
+  &:last-child {
+    margin-right: 0;
+  }
+}
+
+.btn-accept {
+  background: #27ae60;
+  color: white;
+
+  &:hover {
+    background: #219a52;
+  }
+}
+
+.btn-reject {
+  background: #dc3545;
+  color: white;
+
+  &:hover {
+    background: #c82333;
+  }
+}
+
+.btn-primary {
+  background: #667eea;
+  color: white;
+
+  &:hover {
+    background: #5a6fd6;
+  }
+}
+
+.btn-success {
+  background: #28a745;
+  color: white;
+
+  &:hover {
+    background: #218838;
+  }
+}
+
+.no-actions {
+  color: #ccc;
+}
+
+// Responsive
+@media (max-width: 1200px) {
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .status-filter {
+    width: 100%;
+  }
+
+  .orders-table-container {
+    overflow-x: auto;
+  }
+}

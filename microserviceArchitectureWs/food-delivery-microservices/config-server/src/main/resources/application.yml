@@ -1,0 +1,52 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/configurations
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://admin:admin@localhost:8761/eureka/
+    registry-fetch-interval-seconds: 30
+  instance:
+    prefer-ip-address: true
+
+# Logging Configuration - Reduce noise
+logging:
+  level:
+    root: WARN
+    com.fooddelivery.configserver: INFO
+    org.springframework.web: WARN
+    org.springframework.cloud.config: WARN
+    com.netflix.eureka: WARN
+    com.netflix.discovery: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Actuator Configuration - For Health Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: config-server
+    description: Config Server for Food Delivery Platform
+    version: 1.0.0

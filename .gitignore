@@ -1,0 +1,20 @@
+# Angular
+microserviceArchitectureAngular/node_modules/
+microserviceArchitectureAngular/dist/
+microserviceArchitectureAngular/.angular/
+
+# Spring Boot / Maven
+**/target/
+**/*.class
+**/*.jar
+**/*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

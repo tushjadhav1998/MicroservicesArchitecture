@@ -1,0 +1,139 @@
+<div class="menu-management">
+  <div class="page-header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">
+        <span class="material-icons">arrow_back</span>
+      </button>
+      <div>
+        <h1>Menu Management</h1>
+        <p *ngIf="restaurant">{{ restaurant.name }}</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" (click)="addMenuItem()">
+      <span class="material-icons">add</span>
+      Add Item
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <span class="material-icons">search</span>
+      <input 
+        type="text" 
+        placeholder="Search menu items..." 
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange()"
+      >
+    </div>
+    <select 
+      class="filter-select"
+      [(ngModel)]="selectedCategory"
+      (ngModelChange)="onCategoryChange()"
+    >
+      <option value="">All Categories</option>
+      <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+    </select>
+    <button *ngIf="searchQuery || selectedCategory" class="btn-clear" (click)="clearFilters()">
+      <span class="material-icons">clear</span>
+      Clear
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner-lg"></div>
+    <p>Loading menu items...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger">
+    {{ errorMessage }}
+    <button class="btn btn-sm btn-outline" (click)="loadMenuItems()">Try Again</button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && !errorMessage && menuItems.length === 0" class="empty-state">
+    <span class="material-icons empty-icon">restaurant_menu</span>
+    <h3>No Menu Items</h3>
+    <p>Start adding items to your menu</p>
+    <button class="btn btn-primary" (click)="addMenuItem()">
+      <span class="material-icons">add</span>
+      Add First Item
+    </button>
+  </div>
+
+  <!-- No Results -->
+  <div *ngIf="!isLoading && menuItems.length > 0 && filteredItems.length === 0" class="empty-state">
+    <span class="material-icons empty-icon">search_off</span>
+    <h3>No Matching Items</h3>
+    <p>Try adjusting your search or filter</p>
+    <button class="btn btn-secondary" (click)="clearFilters()">Clear Filters</button>
+  </div>
+
+  <!-- Menu Items Table -->
+  <div *ngIf="!isLoading && filteredItems.length > 0" class="menu-table-container">
+    <table class="menu-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of filteredItems">
+          <td class="item-cell">
+            <img [src]="item.imageUrl || getDefaultImage()" [alt]="item.name" class="item-image">
+            <div class="item-info">
+              <span class="item-name">{{ item.name }}</span>
+              <span class="item-desc" *ngIf="item.description">{{ item.description }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="category-badge">{{ item.category || 'Uncategorized' }}</span>
+          </td>
+          <td class="price-cell">₹{{ item.price | number:'1.2-2' }}</td>
+          <td>
+            <button 
+              class="status-toggle"
+              [class.available]="item.isAvailable"
+              [class.unavailable]="!item.isAvailable"
+              (click)="toggleAvailability(item)"
+            >
+              {{ item.isAvailable ? 'Available' : 'Unavailable' }}
+            </button>
+          </td>
+          <td class="actions-cell">
+            <button class="action-btn" title="Edit" (click)="editMenuItem(item)">
+              <span class="material-icons">edit</span>
+            </button>
+            <button class="action-btn delete" title="Delete" (click)="confirmDelete(item)">
+              <span class="material-icons">delete</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Stats -->
+  <div *ngIf="!isLoading && menuItems.length > 0" class="stats-bar">
+    <span>{{ filteredItems.length }} of {{ menuItems.length }} items</span>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div *ngIf="showDeleteModal" class="modal-overlay" (click)="cancelDelete()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <span class="material-icons modal-icon">warning</span>
+    <h3>Delete Menu Item?</h3>
+    <p>Are you sure you want to delete <strong>{{ itemToDelete?.name }}</strong>?</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+      <button class="btn btn-danger" (click)="deleteMenuItem()">Delete</button>
+    </div>
+  </div>
+</div>

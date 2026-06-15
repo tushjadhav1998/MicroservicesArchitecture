@@ -1,0 +1,450 @@
+================================================================================
+                    TESTING & CURL EXAMPLES: /api/auth/register
+================================================================================
+
+QUICK START: REGISTER A NEW USER
+================================================================================
+
+1. SUCCESSFUL REGISTRATION
+────────────────────────
+
+Command:
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "John Doe",
+    "email": "john@example.com",
+    "password": "Password@123",
+    "phone": "9876543210",
+    "address": "123 Main St"
+  }'
+
+Response (HTTP 201 Created):
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJqb2huQGV4YW1wbGUuY29tIiwicm9sZSI6IkNVU1RPTUVSIiwiaWF0IjoxNzE2ODgwMjQ1LCJleHAiOjE3MTY5NjY2NDV9.5p2hKxF8vLwRJ_jH9K4zPmQ1dxN6uE2kL3pO7sR4vT8",
+  "tokenType": "Bearer",
+  "user": {
+    "id": 1,
+    "name": "John Doe",
+    "email": "john@example.com",
+    "phone": "9876543210",
+    "address": "123 Main St",
+    "role": "CUSTOMER",
+    "createdAt": "2026-05-28T10:30:45.123"
+  }
+}
+
+Time Taken: ~200-300ms
+
+================================================================================
+
+2. USING POSTMAN (GUI METHOD)
+──────────────────────────────
+
+Step 1: Create New Request
+   • URL: http://localhost:8080/api/auth/register
+   • Method: POST
+   • Headers Tab:
+     - Content-Type: application/json
+   
+Step 2: Body Tab
+   • Select: raw
+   • Format: JSON
+   • Paste JSON:
+     {
+       "name": "Jane Smith",
+       "email": "jane@example.com",
+       "password": "SecurePass@123",
+       "phone": "9876543211",
+       "address": "456 Oak Ave"
+     }
+
+Step 3: Click Send
+   • Review response in Response Tab
+   • Check Status: 201 Created
+   • Copy token for future requests
+
+================================================================================
+
+3. TEST CASES & SCENARIOS
+═════════════════════════
+
+TEST 1: Valid Registration
+───────────────────────────
+Input:
+{
+  "name": "Valid User",
+  "email": "valid@test.com",
+  "password": "ValidPass123",
+  "phone": "9999999999",
+  "address": "Valid Address"
+}
+
+Expected Output:
+• HTTP Status: 201 Created
+• Response contains: token, tokenType, user
+• User ID: Auto-generated (1, 2, 3, ...)
+• Role: CUSTOMER (default)
+• createdAt: Current timestamp
+
+Verification:
+curl -X GET http://localhost:8081/api/users/1 \
+  -H "Authorization: Bearer <token>"
+
+
+TEST 2: Duplicate Email
+────────────────────────
+Input (First Request):
+{
+  "name": "User One",
+  "email": "duplicate@test.com",
+  "password": "Pass@123456",
+  "phone": "9111111111",
+  "address": "Address 1"
+}
+Result: HTTP 201 Created ✓
+
+Input (Second Request - Same Email):
+{
+  "name": "User Two",
+  "email": "duplicate@test.com",
+  "password": "AnotherPass@123",
+  "phone": "9222222222",
+  "address": "Address 2"
+}
+
+Expected Output:
+• HTTP Status: 409 Conflict
+• Message: "Email already registered"
+• No user created
+
+
+TEST 3: Invalid Email Format
+──────────────────────────────
+Input:
+{
+  "name": "Bad Email User",
+  "email": "invalid-email-format",
+  "password": "Pass@123456",
+  "phone": "9111111111",
+  "address": "Address"
+}
+
+Expected Output:
+• HTTP Status: 400 Bad Request
+• Message: "Invalid email format"
+
+
+TEST 4: Password Too Short
+────────────────────────────
+Input:
+{
+  "name": "Short Pass User",
+  "email": "short@test.com",
+  "password": "abc",
+  "phone": "9111111111",
+  "address": "Address"
+}
+
+Expected Output:
+• HTTP Status: 400 Bad Request
+• Message: "Password must be at least 6 characters"
+
+
+TEST 5: Invalid Phone Format
+──────────────────────────────
+Input:
+{
+  "name": "Invalid Phone User",
+  "email": "valid@test.com",
+  "password": "ValidPass@123",
+  "phone": "12345",
+  "address": "Address"
+}
+
+Expected Output:
+• HTTP Status: 400 Bad Request
+• Message: "Phone must be 10 digits"
+
+
+TEST 6: Missing Required Field (Name)
+───────────────────────────────────────
+Input:
+{
+  "email": "nomame@test.com",
+  "password": "ValidPass@123",
+  "phone": "9111111111",
+  "address": "Address"
+}
+
+Expected Output:
+• HTTP Status: 400 Bad Request
+• Message: "Name is required"
+
+
+TEST 7: Missing Required Field (Password)
+───────────────────────────────────────────
+Input:
+{
+  "name": "No Password User",
+  "email": "nopass@test.com",
+  "phone": "9111111111",
+  "address": "Address"
+}
+
+Expected Output:
+• HTTP Status: 400 Bad Request
+• Message: "Password is required"
+
+
+TEST 8: Empty JSON Body
+─────────────────────────
+Input: {}
+
+Expected Output:
+• HTTP Status: 400 Bad Request
+• Multiple error messages for all missing fields
+
+
+TEST 9: Malformed JSON
+───────────────────────
+Input:
+{
+  "name": "Test User"
+  "email": "test@test.com"
+}
+(Missing comma after "name")
+
+Expected Output:
+• HTTP Status: 400 Bad Request
+• Message: "JSON parse error"
+
+
+TEST 10: Special Characters in Name
+──────────────────────────────────────
+Input:
+{
+  "name": "José García-López",
+  "email": "special@test.com",
+  "password": "Pass@123456",
+  "phone": "9111111111",
+  "address": "São Paulo"
+}
+
+Expected Output:
+• HTTP Status: 201 Created
+• Name stored correctly with special characters
+
+
+TEST 11: Very Long Name
+──────────────────────────
+Input:
+{
+  "name": "A" * 500 (500 character string),
+  "email": "long@test.com",
+  "password": "Pass@123456",
+  "phone": "9111111111",
+  "address": "Address"
+}
+
+Expected Output:
+• HTTP Status: 400 Bad Request (if @Length validation exists)
+• OR 201 Created (truncated to DB column size)
+
+
+TEST 12: SQL Injection Attempt
+─────────────────────────────────
+Input:
+{
+  "name": "'; DROP TABLE users; --",
+  "email": "sql@test.com",
+  "password": "Pass@123456",
+  "phone": "9111111111",
+  "address": "Address"
+}
+
+Expected Output:
+• HTTP Status: 201 Created
+• Name stored safely (parameterized queries protect against SQL injection)
+• Database table unaffected
+
+
+TEST 13: XSS Injection Attempt
+────────────────────────────────
+Input:
+{
+  "name": "<script>alert('XSS')</script>",
+  "email": "xss@test.com",
+  "password": "Pass@123456",
+  "phone": "9111111111",
+  "address": "<img src=x onerror='alert(1)'>"
+}
+
+Expected Output:
+• HTTP Status: 201 Created
+• Dangerous HTML stored safely
+• No script execution in client
+
+
+TEST 14: Case Sensitivity in Email
+──────────────────────────────────────
+Input 1:
+{
+  "email": "Test@Example.com",
+  ...
+}
+Result: User 1 created
+
+Input 2:
+{
+  "email": "test@example.com",
+  ...
+}
+
+Expected Output:
+• HTTP Status: 409 Conflict
+• Message: "Email already registered"
+• (Email should be case-insensitive in most systems)
+
+
+TEST 15: Whitespace in Email
+──────────────────────────────
+Input:
+{
+  "email": " test@example.com ",
+  ...
+}
+
+Expected Output:
+• HTTP Status: 201 Created
+• Email trimmed and stored as: "test@example.com"
+• OR 400 Bad Request (depends on validation)
+
+
+================================================================================
+                    ADVANCED CURL EXAMPLES
+================================================================================
+
+WITH VERBOSE OUTPUT:
+curl -v -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@test.com","password":"Pass@123","phone":"9999999999","address":"Address"}'
+
+WITH SAVED OUTPUT:
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d @payload.json \
+  -o response.json
+
+WITH RESPONSE HEADERS:
+curl -i -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@test.com","password":"Pass@123","phone":"9999999999","address":"Address"}'
+
+PRETTY PRINT JSON RESPONSE (requires jq):
+curl -s -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@test.com","password":"Pass@123","phone":"9999999999","address":"Address"}' | jq .
+
+EXTRACT TOKEN ONLY:
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@test.com","password":"Pass@123","phone":"9999999999","address":"Address"}' | jq -r '.token')
+echo $TOKEN
+
+USE TOKEN FOR NEXT REQUEST:
+curl -X GET http://localhost:8081/api/users/1 \
+  -H "Authorization: Bearer $TOKEN"
+
+WITH REQUEST TIMING:
+curl -w "Time taken: %{time_total}s\n" \
+  -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@test.com","password":"Pass@123","phone":"9999999999","address":"Address"}'
+
+WITH CUSTOM HEADERS:
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -H "X-Request-ID: 12345" \
+  -H "User-Agent: Mobile-App/1.0" \
+  -d '{"name":"Test","email":"test@test.com","password":"Pass@123","phone":"9999999999","address":"Address"}'
+
+================================================================================
+                    DATABASE VERIFICATION
+================================================================================
+
+After successful registration, verify in MySQL:
+
+# Connect to MySQL
+mysql -u root -p"Root@123"
+
+# Use database
+USE microservicesarchitecure;
+
+# View inserted user
+SELECT * FROM users WHERE email = 'john@example.com';
+
+Expected Output:
++---------+-----------+---------------------+----------------------------------+-----------+-----------+----------+------------------------------------------+------------------------------------------+
+| id      | name      | email               | password                         | phone     | address   | role     | created_at                              | updated_at                              |
++---------+-----------+---------------------+----------------------------------+-----------+-----------+----------+------------------------------------------+------------------------------------------+
+| 1       | John Doe  | john@example.com    | $2a$10$...BCrypt...Hash...      | 9876543210| 123 Main  | CUSTOMER | 2026-05-28 10:30:45.123                 | 2026-05-28 10:30:45.123                |
++---------+-----------+---------------------+----------------------------------+-----------+-----------+----------+------------------------------------------+------------------------------------------+
+
+View all users:
+SELECT id, name, email, phone, role, created_at FROM users;
+
+Count users:
+SELECT COUNT(*) as total_users FROM users;
+
+Check duplicate emails:
+SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;
+
+================================================================================
+                    PERFORMANCE TESTING
+================================================================================
+
+SINGLE REQUEST:
+time curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@test.com","password":"Pass@123","phone":"9999999999","address":"Address"}'
+
+Expected: 200-300ms
+
+CONCURRENT REQUESTS (5 simultaneous):
+for i in {1..5}; do
+  curl -X POST http://localhost:8080/api/auth/register \
+    -H "Content-Type: application/json" \
+    -d "{\"name\":\"Test$i\",\"email\":\"test$i@test.com\",\"password\":\"Pass@123\",\"phone\":\"999999999$i\",\"address\":\"Address$i\"}" &
+done
+wait
+
+LOAD TEST (using Apache Bench):
+ab -n 100 -c 10 -p payload.json -T application/json http://localhost:8080/api/auth/register
+
+Flags:
+-n 100: Total requests
+-c 10: Concurrent requests
+-p payload.json: POST data file
+-T application/json: Content-Type header
+
+STRESS TEST (using wrk):
+wrk -t12 -c400 -d30s -s post.lua http://localhost:8080/api/auth/register
+
+post.lua content:
+wrk.method = "POST"
+wrk.body = '{"name":"Test","email":"test@test.com","password":"Pass@123","phone":"9999999999","address":"Address"}'
+wrk.headers["Content-Type"] = "application/json"
+
+================================================================================
+                    RESPONSE CODES CHEAT SHEET
+================================================================================
+
+201 Created           → Registration successful
+400 Bad Request       → Validation failed
+409 Conflict          → Email already exists
+422 Unprocessable     → Validation rules violated
+500 Server Error      → Unexpected error
+503 Service Unavailable → Database/service down
+
+================================================================================

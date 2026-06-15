@@ -1,0 +1,85 @@
+package com.fooddelivery.restaurantservice.service;
+
+import com.fooddelivery.restaurantservice.dto.*;
+import com.fooddelivery.restaurantservice.entity.*;
+import com.fooddelivery.restaurantservice.repository.*;
+import org.springframework.stereotype.Service;
+import java.util.*;
+
+@Service
+public class RestaurantService {
+    private final RestaurantRepository restaurantRepository;
+    private final MenuItemRepository menuItemRepository;
+
+    public RestaurantService(RestaurantRepository restaurantRepository, MenuItemRepository menuItemRepository) {
+        this.restaurantRepository = restaurantRepository;
+        this.menuItemRepository = menuItemRepository;
+    }
+
+    public RestaurantDTO createRestaurant(RestaurantDTO dto) {
+        Restaurant r = new Restaurant();
+        r.setName(dto.getName());
+        r.setDescription(dto.getDescription());
+        r.setAddress(dto.getAddress());
+        r.setPhone(dto.getPhone());
+        r.setCuisine(dto.getCuisine());
+        r.setImageUrl(dto.getImageUrl());
+        return mapToDTO(restaurantRepository.save(r));
+    }
+
+    public List<RestaurantDTO> getAllRestaurants() {
+        return restaurantRepository.findAll().stream().map(this::mapToDTO).toList();
+    }
+
+    public RestaurantDTO getRestaurantById(Long id) {
+        return restaurantRepository.findById(id).map(this::mapToDTO)
+            .orElseThrow(() -> new RuntimeException("Restaurant not found"));
+    }
+
+    public MenuItemDTO addMenuItem(Long restaurantId, MenuItemDTO dto) {
+        Restaurant r = restaurantRepository.findById(restaurantId).orElseThrow(() -> new RuntimeException("Restaurant not found"));
+        MenuItem item = new MenuItem();
+        item.setName(dto.getName());
+        item.setDescription(dto.getDescription());
+        item.setPrice(dto.getPrice());
+        item.setCategory(dto.getCategory());
+        item.setImageUrl(dto.getImageUrl());
+        item.setRestaurant(r);
+        return mapMenuItemToDTO(menuItemRepository.save(item));
+    }
+
+    public List<MenuItemDTO> getMenuItems(Long restaurantId) {
+        return menuItemRepository.findByRestaurantId(restaurantId).stream().map(this::mapMenuItemToDTO).toList();
+    }
+
+    public MenuItemDTO getMenuItemById(Long id) {
+        return menuItemRepository.findById(id).map(this::mapMenuItemToDTO).orElseThrow(() -> new RuntimeException("Menu item not found"));
+    }
+
+    private RestaurantDTO mapToDTO(Restaurant r) {
+        RestaurantDTO dto = new RestaurantDTO();
+        dto.setId(r.getId());
+        dto.setName(r.getName());
+        dto.setDescription(r.getDescription());
+        dto.setAddress(r.getAddress());
+        dto.setPhone(r.getPhone());
+        dto.setCuisine(r.getCuisine());
+        dto.setRating(r.getRating());
+        dto.setIsOpen(r.getIsOpen());
+        dto.setImageUrl(r.getImageUrl());
+        return dto;
+    }
+
+    private MenuItemDTO mapMenuItemToDTO(MenuItem m) {
+        MenuItemDTO dto = new MenuItemDTO();
+        dto.setId(m.getId());
+        dto.setName(m.getName());
+        dto.setDescription(m.getDescription());
+        dto.setPrice(m.getPrice());
+        dto.setCategory(m.getCategory());
+        dto.setIsAvailable(m.getIsAvailable());
+        dto.setImageUrl(m.getImageUrl());
+        dto.setRestaurantId(m.getRestaurant().getId());
+        return dto;
+    }
+}

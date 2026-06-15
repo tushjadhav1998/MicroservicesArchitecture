@@ -1,0 +1,60 @@
+<div class="admin-auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="material-icons logo-icon">admin_panel_settings</span>
+      <h1>Admin Portal</h1>
+      <p>Order Management & System Administration</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          class="form-control"
+          [class.is-invalid]="f['email'].touched && f['email'].invalid"
+          formControlName="email"
+          placeholder="admin@fooddelivery.com"
+        >
+        <div *ngIf="f['email'].touched && f['email'].errors" class="form-error">
+          <span *ngIf="f['email'].errors['required']">Email is required</span>
+          <span *ngIf="f['email'].errors['email']">Please enter a valid email</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          class="form-control"
+          [class.is-invalid]="f['password'].touched && f['password'].invalid"
+          formControlName="password"
+          placeholder="Enter your password"
+        >
+        <div *ngIf="f['password'].touched && f['password'].errors" class="form-error">
+          <span *ngIf="f['password'].errors['required']">Password is required</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="isLoading">
+        <span *ngIf="!isLoading">Sign In to Admin</span>
+        <span *ngIf="isLoading" class="spinner"></span>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p class="other-portals">Other portals:</p>
+      <div class="portal-links">
+        <a routerLink="/login">Customer</a>
+        <span class="divider">|</span>
+        <a routerLink="/restaurant-owner/login">Restaurant Owner</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,130 @@
+<div class="container">
+  <div class="page-header">
+    <h1>My Profile</h1>
+    <p>Manage your account settings</p>
+  </div>
+
+  <div *ngIf="currentUser" class="profile-layout">
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar">
+          <span class="material-icons">person</span>
+        </div>
+        <div class="user-info">
+          <h2>{{ currentUser.name }}</h2>
+          <span class="badge badge-info">{{ currentUser.role }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            formControlName="name"
+            [readonly]="!isEditing"
+            [class.is-invalid]="isEditing && f['name'].touched && f['name'].invalid"
+          >
+          <div *ngIf="isEditing && f['name'].touched && f['name'].errors" class="form-error">
+            <span *ngIf="f['name'].errors['required']">Name is required</span>
+            <span *ngIf="f['name'].errors['minlength']">Name must be at least 2 characters</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input 
+            type="email" 
+            class="form-control" 
+            formControlName="email"
+            readonly
+          >
+          <small class="form-hint">Email cannot be changed</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input 
+            type="tel" 
+            class="form-control" 
+            formControlName="phone"
+            [readonly]="!isEditing"
+            placeholder="Enter your phone number"
+            [class.is-invalid]="isEditing && f['phone'].touched && f['phone'].invalid"
+          >
+          <div *ngIf="isEditing && f['phone'].touched && f['phone'].errors" class="form-error">
+            <span *ngIf="f['phone'].errors['pattern']">Please enter a valid 10-digit phone number</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <textarea 
+            class="form-control" 
+            formControlName="address"
+            [readonly]="!isEditing"
+            placeholder="Enter your address"
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Member Since</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            [value]="formatDate(currentUser.createdAt)"
+            readonly
+          >
+        </div>
+
+        <div class="form-actions">
+          <ng-container *ngIf="!isEditing">
+            <button type="button" class="btn btn-primary" (click)="toggleEdit()">
+              <span class="material-icons">edit</span>
+              Edit Profile
+            </button>
+          </ng-container>
+
+          <ng-container *ngIf="isEditing">
+            <button type="button" class="btn btn-secondary" (click)="toggleEdit()">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+              <span *ngIf="!isSaving">Save Changes</span>
+              <span *ngIf="isSaving" class="spinner"></span>
+            </button>
+          </ng-container>
+        </div>
+      </form>
+    </div>
+
+    <div class="quick-links">
+      <h3>Quick Links</h3>
+      <a routerLink="/orders" class="quick-link">
+        <span class="material-icons">receipt_long</span>
+        <span>My Orders</span>
+        <span class="material-icons">chevron_right</span>
+      </a>
+      <a routerLink="/restaurants" class="quick-link">
+        <span class="material-icons">restaurant</span>
+        <span>Browse Restaurants</span>
+        <span class="material-icons">chevron_right</span>
+      </a>
+      <a routerLink="/cart" class="quick-link">
+        <span class="material-icons">shopping_cart</span>
+        <span>View Cart</span>
+        <span class="material-icons">chevron_right</span>
+      </a>
+    </div>
+  </div>
+</div>

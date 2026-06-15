@@ -1,0 +1,195 @@
+<div class="orders-container">
+  <div class="orders-header">
+    <div class="header-left">
+      <h1>
+        <span class="material-icons">receipt_long</span>
+        Order Management
+      </h1>
+      <p>Accept and manage customer orders</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline refresh-btn" (click)="refreshOrders()" [disabled]="isLoading">
+        <span class="material-icons" [class.spinning]="isLoading">refresh</span>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    <span class="material-icons">error</span>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Success Message -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <span class="material-icons">check_circle</span>
+    {{ successMessage }}
+  </div>
+
+  <!-- No Restaurants Warning -->
+  <div class="alert alert-warning" *ngIf="!isLoading && restaurants.length === 0">
+    <span class="material-icons">store</span>
+    <div>
+      <strong>No restaurants found.</strong>
+      <p>You need to create a restaurant first before you can receive orders.</p>
+      <a routerLink="/restaurant-owner/restaurants/create" class="btn btn-primary btn-sm">Create Restaurant</a>
+    </div>
+  </div>
+
+  <!-- Restaurant Selector -->
+  <div class="restaurant-selector" *ngIf="restaurants.length > 1">
+    <label>Select Restaurant:</label>
+    <div class="restaurant-tabs">
+      <button 
+        *ngFor="let restaurant of restaurants"
+        class="tab-btn"
+        [class.active]="selectedRestaurantId === restaurant.id"
+        (click)="selectRestaurant(restaurant.id)">
+        {{ restaurant.name }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Pending Orders Alert -->
+  <div class="pending-alert" *ngIf="getPendingCount() > 0">
+    <span class="material-icons">notifications_active</span>
+    <strong>{{ getPendingCount() }} new order(s)</strong> waiting to be accepted!
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="filter-group">
+      <label>Filter by Status:</label>
+      <select [(ngModel)]="selectedStatus" (change)="onStatusFilterChange()">
+        <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
+    </div>
+    <div class="order-count">
+      Showing {{ filteredOrders.length }} of {{ orders.length }} orders
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner-lg"></div>
+    <p>Loading orders...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredOrders.length === 0" class="empty-state">
+    <span class="material-icons">inbox</span>
+    <h3>No Orders Found</h3>
+    <p *ngIf="selectedStatus === 'ALL'">No orders have been placed yet.</p>
+    <p *ngIf="selectedStatus !== 'ALL'">No {{ getStatusLabel(selectedStatus) | lowercase }} orders.</p>
+  </div>
+
+  <!-- Orders List -->
+  <div class="orders-grid" *ngIf="!isLoading && filteredOrders.length > 0">
+    <div *ngFor="let order of filteredOrders" class="order-card" [class]="getStatusClass(order.status)">
+      <div class="order-header">
+        <div class="order-info">
+          <span class="order-id">#{{ order.id }}</span>
+          <span class="status-badge" [class]="getStatusClass(order.status)">
+            {{ getStatusLabel(order.status) }}
+          </span>
+        </div>
+        <div class="order-time">
+          {{ order.createdAt | date:'short' }}
+        </div>
+      </div>
+
+      <div class="order-items">
+        <h4>Order Items</h4>
+        <ul>
+          <li *ngFor="let item of order.items">
+            <span class="item-qty">{{ item.quantity }}x</span>
+            <span class="item-name">{{ item.menuItemName }}</span>
+            <span class="item-price">₹{{ item.price * item.quantity | number:'1.2-2' }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="order-delivery">
+        <span class="material-icons">location_on</span>
+        <span>{{ order.deliveryAddress }}</span>
+      </div>
+
+      <div class="order-total">
+        <span>Total:</span>
+        <strong>₹{{ order.totalAmount | number:'1.2-2' }}</strong>
+      </div>
+
+      <div class="order-actions">
+        <!-- Debug: Show current status -->
+        <small style="color: gray; display: block; margin-bottom: 8px;">Status: {{ order.status }}</small>
+        
+        <!-- Processing indicator for this order -->
+        <div *ngIf="processingOrderId === order.id" class="processing-indicator">
+          <span class="spinner"></span>
+          Processing...
+        </div>
+        
+        <!-- Accept Button for PENDING orders -->
+        <button 
+          *ngIf="order.status === 'PENDING' && processingOrderId !== order.id"
+          class="btn btn-success action-btn"
+          [disabled]="processingOrderId !== null"
+          (click)="acceptOrder(order)">
+          <span class="material-icons">check_circle</span>
+          Accept Order
+        </button>
+
+        <!-- Start Preparing for CONFIRMED orders -->
+        <button 
+          *ngIf="order.status === 'CONFIRMED' && processingOrderId !== order.id"
+          class="btn btn-primary action-btn"
+          [disabled]="processingOrderId !== null"
+          (click)="startPreparing(order)">
+          <span class="material-icons">restaurant</span>
+          Start Preparing
+        </button>
+
+        <!-- Out for Delivery for PREPARING orders -->
+        <button 
+          *ngIf="order.status === 'PREPARING' && processingOrderId !== order.id"
+          class="btn btn-primary action-btn"
+          [disabled]="processingOrderId !== null"
+          (click)="markOutForDelivery(order)">
+          <span class="material-icons">delivery_dining</span>
+          Out for Delivery
+        </button>
+
+        <!-- Mark Delivered for OUT_FOR_DELIVERY orders -->
+        <button 
+          *ngIf="order.status === 'OUT_FOR_DELIVERY' && processingOrderId !== order.id"
+          class="btn btn-primary action-btn"
+          [disabled]="processingOrderId !== null"
+          (click)="markDelivered(order)">
+          <span class="material-icons">done_all</span>
+          Mark Delivered
+        </button>
+
+        <!-- Reject Button (only for pending orders) -->
+        <button 
+          *ngIf="order.status === 'PENDING' && processingOrderId !== order.id"
+          class="btn btn-danger reject-btn"
+          [disabled]="processingOrderId !== null"
+          (click)="rejectOrder(order)">
+          <span class="material-icons">cancel</span>
+          Reject
+        </button>
+
+        <!-- Completed/Cancelled state -->
+        <div *ngIf="order.status === 'DELIVERED'" class="completed-badge">
+          <span class="material-icons">check_circle</span>
+          Order Completed
+        </div>
+        <div *ngIf="order.status === 'CANCELLED'" class="cancelled-badge">
+          <span class="material-icons">cancel</span>
+          Order Cancelled
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

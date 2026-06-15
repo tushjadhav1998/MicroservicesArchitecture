@@ -1,0 +1,154 @@
+.page-header {
+  padding: 2rem 0;
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 0.25rem;
+  }
+
+  p {
+    color: var(--gray-500);
+    margin: 0;
+  }
+}
+
+.orders-list {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.order-card {
+  background-color: var(--white);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  overflow: hidden;
+  cursor: pointer;
+  transition: var(--transition);
+
+  &:hover {
+    box-shadow: var(--box-shadow-lg);
+    transform: translateY(-2px);
+  }
+}
+
+.order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background-color: var(--gray-50);
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.order-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.order-id {
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.order-date {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+}
+
+.order-status {
+  padding: 0.375rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 9999px;
+}
+
+.status-pending {
+  background-color: rgba(237, 137, 54, 0.1);
+  color: var(--warning-color);
+}
+
+.status-confirmed {
+  background-color: rgba(56, 178, 172, 0.1);
+  color: var(--accent-color);
+}
+
+.status-preparing {
+  background-color: rgba(128, 90, 213, 0.1);
+  color: #805ad5;
+}
+
+.status-out-for-delivery {
+  background-color: rgba(49, 130, 206, 0.1);
+  color: #3182ce;
+}
+
+.status-delivered {
+  background-color: rgba(72, 187, 120, 0.1);
+  color: var(--success-color);
+}
+
+.status-cancelled {
+  background-color: rgba(245, 101, 101, 0.1);
+  color: var(--danger-color);
+}
+
+.order-body {
+  padding: 1.25rem;
+}
+
+.restaurant-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  .material-icons {
+    font-size: 1.25rem;
+    color: var(--primary-color);
+  }
+
+  .restaurant-name {
+    font-weight: 600;
+    color: var(--gray-800);
+  }
+}
+
+.order-items {
+  font-size: 0.875rem;
+  color: var(--gray-500);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.order-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background-color: var(--gray-50);
+  border-top: 1px solid var(--gray-100);
+}
+
+.order-total {
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.view-details {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--primary-color);
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  .material-icons {
+    font-size: 1.25rem;
+  }
+}

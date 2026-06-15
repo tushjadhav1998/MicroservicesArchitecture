@@ -1,0 +1,58 @@
+# ============================================================
+# EUREKA SERVER CONFIGURATION
+# ============================================================
+# This file configures the Eureka Service Discovery Server
+# All microservices will register with this server
+# ============================================================
+
+# Server Configuration
+server:
+  port: 8761  # Default port for Eureka Server
+
+# Spring Application Name
+spring:
+  application:
+    name: eureka-server
+
+  # Security Configuration for Eureka Dashboard
+  security:
+    user:
+      name: admin      # Username for dashboard login
+      password: admin  # Password for dashboard login
+
+# Eureka Configuration
+eureka:
+  instance:
+    hostname: localhost
+
+  client:
+    # IMPORTANT: Eureka Server should NOT register itself
+    register-with-eureka: false
+    fetch-registry: false
+
+    # Where to find the Eureka Server (itself in this case)
+    service-url:
+      defaultZone: http://admin:admin@localhost:8761/eureka/
+
+  server:
+    # Disable self-preservation for development
+    enable-self-preservation: false
+    eviction-interval-timer-in-ms: 5000
+
+# Actuator endpoints for health monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Logging Configuration - Reduce noise
+logging:
+  level:
+    root: WARN
+    com.fooddelivery.eurekaserver: INFO
+    org.springframework.web: WARN
+    com.netflix.eureka: WARN
+    com.netflix.discovery: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

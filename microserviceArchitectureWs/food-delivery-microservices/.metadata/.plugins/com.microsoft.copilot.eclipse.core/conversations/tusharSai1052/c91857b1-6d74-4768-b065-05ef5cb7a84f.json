@@ -1,0 +1,117 @@
+{
+  "conversationId": "c91857b1-6d74-4768-b065-05ef5cb7a84f",
+  "title": "can fix the erros in   notification-service order-...",
+  "requesterUsername": "tusharSai1052",
+  "responderUsername": "GitHub Copilot",
+  "turns": [
+    {
+      "message": {
+        "text": "can fix the erros in   notification-service\r\norder-service\r\npayment-service\r\nrestaurant-service\r\nuser-service"
+      },
+      "currentDocument": {
+        "uri": "/notification-service/src/main/java/com/fooddelivery/notificationservice/kafka/OrderEventConsumer.java"
+      },
+      "references": [],
+      "ignoredSkills": [],
+      "userLanguage": "en",
+      "source": "panel",
+      "model": "Claude Opus 4.5",
+      "chatMode": "Agent",
+      "customChatModeId": "Agent",
+      "needToolCallConfirmation": true,
+      "turnId": "46a326a1-ad11-4711-a7d9-24351e19ce25",
+      "role": "user",
+      "timestamp": "2026-05-26T05:35:45.961992900Z"
+    },
+    {
+      "reply": {
+        "annotations": [],
+        "references": [],
+        "hideText": false,
+        "notifications": [],
+        "followups": [],
+        "errorMessages": [
+          {
+            "error": {
+              "message": "Sorry, an error occurred while generating a response. Details: Error on conversation request: read ECONNRESET Request ID: 4f67cd58-4f9d-41dc-bad2-339ab66fe89d",
+              "code": 0
+            }
+          }
+        ],
+        "editAgentRounds": [
+          {
+            "roundId": 1,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_uyc60aTQARweYBqwGuk6oX",
+                "name": "manage_todo_list",
+                "progressMessage": "Created 5 todos",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          }
+        ],
+        "panelMessages": [],
+        "steps": [],
+        "agentMessages": [],
+        "data": {},
+        "modelName": "Claude Opus 4.5",
+        "billingMultiplier": 3.0
+      },
+      "turnId": "4e5ef68c-dc0d-495f-be34-0a5c5ab64e42",
+      "role": "copilot",
+      "timestamp": "2026-05-26T05:35:52.235650500Z"
+    },
+    {
+      "message": {
+        "text": "fix the erros"
+      },
+      "currentDocument": {
+        "uri": "/notification-service/src/main/java/com/fooddelivery/notificationservice/kafka/OrderEventConsumer.java"
+      },
+      "references": [],
+      "ignoredSkills": [],
+      "userLanguage": "en",
+      "source": "panel",
+      "model": "Claude Opus 4.5",
+      "chatMode": "Agent",
+      "customChatModeId": "Agent",
+      "needToolCallConfirmation": true,
+      "turnId": "bb49c3ba-acdf-44e1-aab7-183b113bced1",
+      "role": "user",
+      "timestamp": "2026-05-26T05:47:25.627471900Z"
+    },
+    {
+      "reply": {
+        "annotations": [],
+        "references": [],
+        "hideText": false,
+        "notifications": [],
+        "followups": [],
+        "errorMessages": [
+          {
+            "error": {
+              "message": "Sorry, an error occurred while generating a response. Details: Error on conversation request: The pending stream has been canceled (caused by: getaddrinfo ENOTFOUND api.business.githubcopilot.com) Request ID: a3a8ad00-3696-4db8-bca5-bea270ea0b51",
+              "code": 0
+            }
+          }
+        ],
+        "editAgentRounds": [],
+        "panelMessages": [],
+        "steps": [],
+        "agentMessages": [],
+        "data": {},
+        "modelName": "Claude Opus 4.5",
+        "billingMultiplier": 3.0
+      },
+      "turnId": "c3a95491-3d45-4071-9300-6334c8ef655f",
+      "role": "copilot",
+      "timestamp": "2026-05-26T05:47:25.666217Z"
+    }
+  ],
+  "creationDate": "2026-05-26T05:35:45.942573900Z",
+  "lastMessageDate": "2026-05-26T05:47:37.776395700Z",
+  "todos": []
+}

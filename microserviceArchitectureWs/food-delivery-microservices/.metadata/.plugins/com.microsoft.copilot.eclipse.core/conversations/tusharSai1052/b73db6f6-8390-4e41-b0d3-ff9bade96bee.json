@@ -1,0 +1,650 @@
+{
+  "conversationId": "b73db6f6-8390-4e41-b0d3-ff9bade96bee",
+  "title": "Resolving CORS and Restaurant Data Issues",
+  "requesterUsername": "tusharSai1052",
+  "responderUsername": "GitHub Copilot",
+  "turns": [
+    {
+      "message": {
+        "text": "register.component.ts:61  POST http://localhost:4200/api/auth/register 404 (Not Found)\r\nscheduleTask @ zone.js:2183\r\nscheduleTask @ zone.js:388\r\nonScheduleTask @ core.mjs:14551\r\nscheduleTask @ zone.js:382\r\n(anonymous) @ zone.js:271\r\nscheduleTask @ zone.js:382\r\nscheduleTask @ zone.js:205\r\nscheduleMacroTask @ zone.js:228\r\nscheduleMacroTaskWithCurrentZone @ zone.js:691\r\n(anonymous) @ zone.js:2222\r\n(anonymous) @ zone.js:1003\r\n(anonymous) @ http.mjs:2378\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ catchError.js:9\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ finalize.js:5\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ finalize.js:5\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ filter.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nonSubmit @ register.component.ts:61\r\n(anonymous) @ register.component.html:12\r\nexecuteListenerWithErrorHandling @ core.mjs:25638\r\nwrapListenerIn_markDirtyAndPreventDefault @ core.mjs:25672\r\n(anonymous) @ Subscriber.js:96\r\n(anonymous) @ Subscriber.js:63\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ Subject.js:41\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Subject.js:31\r\nemit @ core.mjs:6845\r\nonSubmit @ forms.mjs:5315\r\n(anonymous) @ forms.mjs:5416\r\nexecuteListenerWithErrorHandling @ core.mjs:25638\r\nwrapListenerIn_markDirtyAndPreventDefault @ core.mjs:25672\r\n(anonymous) @ platform-browser.mjs:749\r\ninvokeTask @ zone.js:402\r\n(anonymous) @ core.mjs:14556\r\nonInvokeTask @ core.mjs:14556\r\ninvokeTask @ zone.js:401\r\n(anonymous) @ core.mjs:14869\r\ninvokeTask @ zone.js:401\r\nrunTask @ zone.js:159\r\ninvokeTask @ zone.js:483\r\n(anonymous) @ zone.js:1138\r\nglobalCallback @ zone.js:1169\r\n(anonymous) @ zone.js:1202Understand this error\r\nerror.interceptor.ts:56 HTTP Error: {status: 404, message: \u0027The requested resource was not found.\u0027, url: \u0027/api/auth/register\u0027}"
+      },
+      "currentDocument": {
+        "uri": "/api-gateway/src/main/java/com/fooddelivery/gateway/config/CorsConfig.java"
+      },
+      "references": [],
+      "ignoredSkills": [],
+      "userLanguage": "en",
+      "source": "panel",
+      "model": "Claude Opus 4.5",
+      "chatMode": "Agent",
+      "customChatModeId": "Agent",
+      "needToolCallConfirmation": true,
+      "turnId": "0889c85a-83f8-4beb-8cbc-43003b1190d4",
+      "role": "user",
+      "timestamp": "2026-06-01T10:14:18.871745600Z"
+    },
+    {
+      "reply": {
+        "annotations": [],
+        "references": [],
+        "hideText": false,
+        "notifications": [],
+        "followups": [],
+        "errorMessages": [],
+        "editAgentRounds": [
+          {
+            "roundId": 1,
+            "reply": "Looking at the error, the Angular frontend is making a POST request to `http://localhost:4200/api/auth/register`, but it\u0027s getting a 404. This means the request is going to the Angular dev server (port 4200) instead of being proxied to the API Gateway.\n\nLet me investigate the API Gateway configuration and the Angular proxy setup to fix this routing issue.",
+            "toolCalls": [
+              {
+                "id": "tooluse_kBgu8WbUhANt8VTZ9FapjO",
+                "name": "manage_todo_list",
+                "progressMessage": "Created 3 todos",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 2,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_1ehlLDGuD9trGwsj14kgug",
+                "name": "read_file",
+                "progressMessage": "Read file [application.yml](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/resources/application.yml), lines 1 to 100",
+                "status": "completed",
+                "result": []
+              },
+              {
+                "id": "tooluse_AeqHrihGxlSBzMlNu5N1Tj",
+                "name": "file_search",
+                "progressMessage": "Searched for files matching query: **/proxy.conf.json",
+                "status": "completed",
+                "result": []
+              },
+              {
+                "id": "tooluse_JbDIGz1mPdzG63b7oh2IYY",
+                "name": "grep_search",
+                "progressMessage": "Searched for text in files matching query: proxy.conf",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 3,
+            "reply": "The API Gateway is correctly configured to route `/api/auth/**` to the `user-service`. The issue is that Angular doesn\u0027t have a proxy configuration to forward requests from the Angular dev server (port 4200) to the API Gateway (port 8080).\n\nLet me check the FRONTEND_DEVELOPER_GUIDE.md for guidance and also look for any existing Angular project:",
+            "toolCalls": [
+              {
+                "id": "tooluse_ZO71AExF3JeDTEEfGqa0FF",
+                "name": "read_file",
+                "progressMessage": "Read file [FRONTEND_DEVELOPER_GUIDE.md](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/FRONTEND_DEVELOPER_GUIDE.md), lines 1 to 150",
+                "status": "completed",
+                "result": []
+              },
+              {
+                "id": "tooluse_QCPqXp2Qc0ZmE5pWtAAQju",
+                "name": "list_dir",
+                "progressMessage": "Read directory [microserviceArchitectureWs](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs)",
+                "status": "error",
+                "result": [
+                  {
+                    "error": "Error: Path is outside of workspace folders"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "roundId": 4,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_plWrkEaCdAgCvg7rnknGWe",
+                "name": "manage_todo_list",
+                "progressMessage": "Starting: *Fix the routing issue* (3/3)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 5,
+            "reply": "Now I understand the issue. The documentation shows that Angular should use a `proxy.conf.json` to forward API requests to the API Gateway, but the file doesn\u0027t exist in the workspace.\n\nThe issue is that the Angular frontend is calling `http://localhost:4200/api/auth/register` (the Angular dev server), but there\u0027s no proxy configured to forward these requests to `http://localhost:8080` (the API Gateway).\n\nLet me search for the Angular frontend project and check if there\u0027s an `angular.json` file:",
+            "toolCalls": [
+              {
+                "id": "tooluse_TFyb3oPKJmAbhjksxPkXgJ",
+                "name": "file_search",
+                "progressMessage": "Searched for files matching query: **/angular.json",
+                "status": "completed",
+                "result": []
+              },
+              {
+                "id": "tooluse_egMxpxWC6I5izREGGExqDO",
+                "name": "grep_search",
+                "progressMessage": "Searched for text in files matching query: localhost:4200",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 6,
+            "reply": "The Angular project doesn\u0027t seem to be in this workspace. The frontend is likely in a different location. However, based on the error message, the issue is clear:\n\n**The Angular frontend is making requests to `/api/auth/register` which goes to `localhost:4200` (Angular dev server) instead of being proxied to `localhost:8080` (API Gateway).**\n\nThere are two possible solutions:\n\n1. **Create a proxy.conf.json in the Angular project** - This would proxy `/api/**` requests to the API Gateway.\n2. **Change the Angular service to use the full URL** `http://localhost:8080/api/auth/register` instead of `/api/auth/register`.\n\nSince the Angular project isn\u0027t in this workspace, let me provide you with the solution. You need to create a `proxy.conf.json` file in your Angular project root with the following content:",
+            "toolCalls": [
+              {
+                "id": "tooluse_H2eBHtu8kMx5rQOBXYGRKI",
+                "name": "create_file",
+                "progressMessage": "Created [proxy.conf.json](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/proxy.conf.json)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 7,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_zbnpRdMQq0nC4Iw4xRrX3f",
+                "name": "manage_todo_list",
+                "progressMessage": "Completed: *Fix the routing issue* (3/3)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 8,
+            "reply": "I\u0027ve created a `proxy.conf.json` file in the `api-gateway` folder. Here\u0027s what you need to do:\n\n## Solution\n\n**Copy the `proxy.conf.json` file to your Angular project root** (the folder containing `angular.json`), then run Angular with the proxy:\n\n```bash\nng serve --proxy-config proxy.conf.json\n```\n\nOr, **update your `angular.json`** to include the proxy automatically. In the `architect \u003e serve \u003e options` section, add:\n\n```json\n\"proxyConfig\": \"proxy.conf.json\"\n```\n\n### What this does:\n- All requests starting with `/api` will be forwarded from `localhost:4200` to `localhost:8080` (the API Gateway)\n- The API Gateway then routes `/api/auth/**` to the user-service\n\n### Alternative (if you can\u0027t use proxy):\nChange your Angular service to use the full API Gateway URL:\n```typescript\n// Instead of:\nthis.http.post(\u0027/api/auth/register\u0027, data)\n\n// Use:\nthis.http.post(\u0027http://localhost:8080/api/auth/register\u0027, data)\n```\n\nThe proxy approach is recommended for development as it avoids CORS issues and keeps your API URLs relative.",
+            "toolCalls": []
+          }
+        ],
+        "panelMessages": [],
+        "steps": [],
+        "agentMessages": [],
+        "data": {},
+        "modelName": "Claude Opus 4.5",
+        "billingMultiplier": 1.0
+      },
+      "suggestedTitle": "Fixing Angular API Proxy Configuration",
+      "turnId": "f0dc3be6-92aa-48ae-975d-19915949e344",
+      "role": "copilot",
+      "timestamp": "2026-06-01T10:14:19.264289Z"
+    },
+    {
+      "message": {
+        "text": "Access to XMLHttpRequest at \u0027http://localhost:8080/api/auth/register\u0027 from origin \u0027http://localhost:4200\u0027 has been blocked by CORS policy: Response to preflight request doesn\u0027t pass access control check: No \u0027Access-Control-Allow-Origin\u0027 header is present on the requested resource.Understand this error\r\nerror.interceptor.ts:56 HTTP Error: {status: 0, message: \u0027Error: 0\u0027, url: \u0027http://localhost:8080/api/auth/register\u0027}\r\n(anonymous) @ error.interceptor.ts:56\r\n(anonymous) @ catchError.js:10\r\n(anonymous) @ OperatorSubscriber.js:25\r\n(anonymous) @ Subscriber.js:43\r\n(anonymous) @ Subscriber.js:67\r\n(anonymous) @ Subscriber.js:43\r\n(anonymous) @ http.mjs:2312\r\ninvokeTask @ zone.js:402\r\n(anonymous) @ core.mjs:14556\r\nonInvokeTask @ core.mjs:14556\r\ninvokeTask @ zone.js:401\r\n(anonymous) @ core.mjs:14869\r\ninvokeTask @ zone.js:401\r\nrunTask @ zone.js:159\r\ninvokeTask @ zone.js:483\r\n(anonymous) @ zone.js:1138\r\nglobalCallback @ zone.js:1169\r\n(anonymous) @ zone.js:1202\r\nZone - XMLHttpRequest.addEventListener:error\r\nonScheduleTask @ core.mjs:14550\r\nscheduleTask @ zone.js:382\r\n(anonymous) @ zone.js:271\r\nscheduleTask @ zone.js:382\r\nscheduleTask @ zone.js:205\r\nscheduleEventTask @ zone.js:231\r\n(anonymous) @ zone.js:1499\r\n(anonymous) @ http.mjs:2365\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ catchError.js:9\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ finalize.js:5\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ finalize.js:5\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ filter.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nonSubmit @ register.component.ts:61\r\n(anonymous) @ register.component.html:12\r\nexecuteListenerWithErrorHandling @ core.mjs:25638\r\nwrapListenerIn_markDirtyAndPreventDefault @ core.mjs:25672\r\n(anonymous) @ Subscriber.js:96\r\n(anonymous) @ Subscriber.js:63\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ Subject.js:41\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Subject.js:31\r\nemit @ core.mjs:6845\r\nonSubmit @ forms.mjs:5315\r\n(anonymous) @ forms.mjs:5416\r\nexecuteListenerWithErrorHandling @ core.mjs:25638\r\nwrapListenerIn_markDirtyAndPreventDefault @ core.mjs:25672\r\n(anonymous) @ platform-browser.mjs:749\r\ninvokeTask @ zone.js:402\r\n(anonymous) @ core.mjs:14556\r\nonInvokeTask @ core.mjs:14556\r\ninvokeTask @ zone.js:401\r\n(anonymous) @ core.mjs:14869\r\ninvokeTask @ zone.js:401\r\nrunTask @ zone.js:159\r\ninvokeTask @ zone.js:483\r\n(anonymous) @ zone.js:1138\r\nglobalCallback @ zone.js:1169\r\n(anonymous) @ zone.js:1202\r\nZone - HTMLFormElement.addEventListener:submit\r\nonScheduleTask @ core.mjs:14550\r\nscheduleTask @ zone.js:382\r\n(anonymous) @ zone.js:271\r\nscheduleTask @ zone.js:382\r\nscheduleTask @ zone.js:205\r\nscheduleEventTask @ zone.js:231\r\n(anonymous) @ zone.js:1499\r\naddEventListener @ platform-browser.mjs:850\r\naddEventListener @ platform-browser.mjs:210\r\nlisten @ platform-browser.mjs:731\r\nlisten @ browser.mjs:4308\r\nlistenerInternal @ core.mjs:25599\r\nɵɵlistener @ core.mjs:25480\r\n(anonymous) @ forms.mjs:5415\r\ninvokeHostBindingsInCreationMode @ core.mjs:11947\r\ninvokeDirectivesHostBindings @ core.mjs:11930\r\ncreateDirectivesInstances @ core.mjs:11308\r\nɵɵelementStart @ core.mjs:23045\r\n(anonymous) @ register.component.html:12\r\nexecuteTemplate @ core.mjs:11268\r\nrenderView @ core.mjs:12470\r\nrenderComponent @ core.mjs:12416\r\nrenderChildComponents @ core.mjs:12518\r\nrenderView @ core.mjs:12498\r\ncreate @ core.mjs:15859\r\ncreateComponent @ core.mjs:16265\r\nactivateWith @ router.mjs:2466\r\nactivateRoutes @ router.mjs:3091\r\n(anonymous) @ router.mjs:3045\r\nactivateChildRoutes @ router.mjs:3044\r\nactivateRoutes @ router.mjs:3097\r\n(anonymous) @ router.mjs:3045\r\nactivateChildRoutes @ router.mjs:3044\r\nactivate @ router.mjs:2955\r\n(anonymous) @ router.mjs:2939\r\n(anonymous) @ map.js:7\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ tap.js:18\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ map.js:7\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ map.js:7\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ map.js:7\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ take.js:12\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ defaultIfEmpty.js:11\r\n(anonymous) @ OperatorSubscriber.js:38\r\n(anonymous) @ Subscriber.js:52\r\n(anonymous) @ innerFrom.js:53\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ defaultIfEmpty.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ take.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ map.js:7\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ tap.js:18\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ tap.js:18\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ mergeInternals.js:25\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ mergeInternals.js:25\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ takeLast.js:18\r\n(anonymous) @ OperatorSubscriber.js:38\r\n(anonymous) @ Subscriber.js:52\r\n(anonymous) @ tap.js:23\r\n(anonymous) @ OperatorSubscriber.js:38\r\n(anonymous) @ Subscriber.js:52\r\n(anonymous) @ mergeInternals.js:11\r\n(anonymous) @ mergeInternals.js:55\r\n(anonymous) @ OperatorSubscriber.js:38\r\n(anonymous) @ Subscriber.js:52\r\n(anonymous) @ innerFrom.js:87\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ takeLast.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ tap.js:18\r\nZone - Promise.then\r\nonScheduleTask @ core.mjs:14550\r\nscheduleTask @ zone.js:382\r\n(anonymous) @ zone.js:271\r\nscheduleTask @ zone.js:382\r\nscheduleTask @ zone.js:205\r\nscheduleMicroTask @ zone.js:225\r\nscheduleResolveOrReject @ zone.js:2528\r\nthen @ zone.js:2733\r\n(anonymous) @ innerFrom.js:59\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ map.js:7\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:61\r\ninvoke @ zone.js:369\r\n(anonymous) @ core.mjs:14882\r\ninvoke @ zone.js:368\r\nrun @ zone.js:111\r\n(anonymous) @ zone.js:2538\r\ninvokeTask @ zone.js:402\r\n(anonymous) @ core.mjs:14556\r\nonInvokeTask @ core.mjs:14556\r\ninvokeTask @ zone.js:401\r\n(anonymous) @ core.mjs:14869\r\ninvokeTask @ zone.js:401\r\nrunTask @ zone.js:159\r\ndrainMicroTaskQueue @ zone.js:581\r\nZone - Promise.then\r\nonScheduleTask @ core.mjs:14550\r\nscheduleTask @ zone.js:382\r\n(anonymous) @ zone.js:271\r\nscheduleTask @ zone.js:382\r\nscheduleTask @ zone.js:205\r\nscheduleMicroTask @ zone.js:225\r\nscheduleResolveOrReject @ zone.js:2528\r\nresolvePromise @ zone.js:2462\r\n(anonymous) @ zone.js:2541\r\ninvokeTask @ zone.js:402\r\n(anonymous) @ core.mjs:14556\r\nonInvokeTask @ core.mjs:14556\r\ninvokeTask @ zone.js:401\r\n(anonymous) @ core.mjs:14869\r\ninvokeTask @ zone.js:401\r\nrunTask @ zone.js:159\r\ndrainMicroTaskQueue @ zone.js:581\r\nZone - Promise.then\r\nonScheduleTask @ core.mjs:14550\r\nscheduleTask @ zone.js:382\r\n(anonymous) @ zone.js:271\r\nscheduleTask @ zone.js:382\r\nscheduleTask @ zone.js:205\r\nscheduleMicroTask @ zone.js:225\r\nscheduleResolveOrReject @ zone.js:2528\r\nresolvePromise @ zone.js:2462\r\n(anonymous) @ zone.js:2370\r\n(anonymous) @ zone.js:2386\r\nPromise.then\r\n(anonymous) @ zone.js:2780\r\nconstructor @ zone.js:2702\r\n(anonymous) @ zone.js:2779\r\n(anonymous) @ app-routing.module.ts:13\r\nloadChildren @ router.mjs:4311\r\nloadChildren @ router.mjs:4272\r\n(anonymous) @ router.mjs:3927\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ map.js:7\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ catchError.js:9\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ filter.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ take.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ throwIfEmpty.js:8\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ catchError.js:9\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ scanInternals.js:7\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ defaultIfEmpty.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ takeLast.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ throwIfEmpty.js:8\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ catchError.js:9\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ mergeInternals.js:19\r\n(anonymous) @ mergeInternals.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:61\r\ninvoke @ zone.js:369\r\n(anonymous) @ core.mjs:14882\r\ninvoke @ zone.js:368\r\nrun @ zone.js:111\r\n(anonymous) @ zone.js:2538\r\ninvokeTask @ zone.js:402\r\n(anonymous) @ core.mjs:14556\r\nonInvokeTask @ core.mjs:14556\r\ninvokeTask @ zone.js:401\r\n(anonymous) @ core.mjs:14869\r\ninvokeTask @ zone.js:401\r\nrunTask @ zone.js:159\r\ndrainMicroTaskQueue @ zone.js:581\r\nZone - Promise.then\r\nonScheduleTask @ core.mjs:14550\r\nscheduleTask @ zone.js:382\r\n(anonymous) @ zone.js:271\r\nscheduleTask @ zone.js:382\r\nscheduleTask @ zone.js:205\r\nscheduleMicroTask @ zone.js:225\r\nscheduleResolveOrReject @ zone.js:2528\r\nthen @ zone.js:2733\r\n(anonymous) @ innerFrom.js:59\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ innerFrom.js:51\r\n(anonymous) @ Observable.js:38\r\n(anonymous) @ Observable.js:32\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\nmergeInternals @ mergeInternals.js:53\r\n(anonymous) @ mergeMap.js:14\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ filter.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ map.js:6\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ take.js:10\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ tap.js:15\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ takeUntil.js:8\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ finalize.js:5\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ catchError.js:9\r\n(anonymous) @ lift.js:10\r\n(anonymous) @ Observable.js:27\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Observable.js:23\r\n(anonymous) @ switchMap.js:14\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ map.js:7\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ filter.js:6\r\n(anonymous) @ OperatorSubscriber.js:15\r\n(anonymous) @ Subscriber.js:34\r\n(anonymous) @ Subject.js:41\r\nerrorContext @ errorContext.js:19\r\n(anonymous) @ Subject.js:31\r\n(anonymous) @ BehaviorSubject.js:31\r\nhandleNavigationRequest @ router.mjs:4536\r\nscheduleNavigation @ router.mjs:5759\r\nnavigateToSyncWithBrowser @ router.mjs:5471\r\ninitialNavigation @ router.mjs:5419\r\n(anonymous) @ router.mjs:6906\r\n(anonymous) @ core.mjs:31612\r\n_loadComponent @ core.mjs:31612\r\nbootstrap @ core.mjs:31503\r\n(anonymous) @ core.mjs:32312\r\n_moduleDoBootstrap @ core.mjs:32312\r\n(anonymous) @ core.mjs:32282\r\ninvoke @ zone.js:369\r\n(anonymous) @ core.mjs:14882\r\ninvoke @ zone.js:368\r\nrun @ zone.js:111\r\n(anonymous) @ zone.js:2538\r\ninvokeTask @ zone.js:402\r\n(anonymous) @ core.mjs:14556\r\nonInvokeTask @ core.mjs:14556\r\ninvokeTask @ zone.js:401\r\n(anonymous) @ core.mjs:14869\r\ninvokeTask @ zone.js:401\r\nrunTask @ zone.js:159\r\ndrainMicroTaskQueue @ zone.js:581\r\nZone - Promise.then\r\nonScheduleTask @ core.mjs:14550\r\nscheduleTask @ zone.js:382\r\n(anonymous) @ zone.js:271\r\nscheduleTask @ zone.js:382\r\nscheduleTask @ zone.js:205\r\nscheduleMicroTask @ zone.js:225\r\nscheduleResolveOrReject @ zone.js:2528\r\nthen @ zone.js:2733\r\n(anonymous) @ core.mjs:32278\r\n_callAndReportToErrorHandler @ core.mjs:31275\r\n(anonymous) @ core.mjs:32275\r\ninvoke @ zone.js:369\r\n(anonymous) @ core.mjs:14882\r\ninvoke @ zone.js:368\r\nrun @ zone.js:111\r\nrun @ core.mjs:14733\r\nbootstrapModuleFactory @ core.mjs:32254\r\n(anonymous) @ core.mjs:32307\r\ninvoke @ zone.js:369\r\nrun @ zone.js:111\r\n(anonymous) @ zone.js:2538\r\ninvokeTask @ zone.js:402\r\nrunTask @ zone.js:159\r\ndrainMicroTaskQueue @ zone.js:581\r\nPromise.then\r\nnativeScheduleMicroTask @ zone.js:557\r\nscheduleMicroTask @ zone.js:568\r\nscheduleTask @ zone.js:391\r\nscheduleTask @ zone.js:205\r\nscheduleMicroTask @ zone.js:225\r\nscheduleResolveOrReject @ zone.js:2528\r\nthen @ zone.js:2733\r\nbootstrapModule @ core.mjs:32307\r\n(anonymous) @ main.ts:4Understand this error\r\nregister.component.ts:61  POST http://localhost:8080/api/auth/register net::ERR_FAILED"
+      },
+      "currentDocument": {
+        "uri": "/api-gateway/src/main/java/com/fooddelivery/gateway/config/CorsConfig.java"
+      },
+      "references": [],
+      "ignoredSkills": [],
+      "userLanguage": "en",
+      "source": "panel",
+      "model": "Claude Opus 4.5",
+      "chatMode": "Agent",
+      "customChatModeId": "Agent",
+      "needToolCallConfirmation": true,
+      "turnId": "d89293e6-5bd9-4cc1-b0e4-3080e8432bf9",
+      "role": "user",
+      "timestamp": "2026-06-01T10:23:24.065204300Z"
+    },
+    {
+      "reply": {
+        "annotations": [],
+        "references": [],
+        "hideText": false,
+        "notifications": [],
+        "followups": [],
+        "errorMessages": [],
+        "editAgentRounds": [
+          {
+            "roundId": 1,
+            "reply": "Now I see the real issue. The Angular app is now correctly calling `http://localhost:8080/api/auth/register` (the API Gateway), but it\u0027s being blocked by CORS. The preflight OPTIONS request is failing because the API Gateway isn\u0027t responding with the proper CORS headers.\n\nThis is likely because the CORS filter is not being applied to the preflight (OPTIONS) requests properly in Spring Cloud Gateway. Let me investigate and fix this.",
+            "toolCalls": [
+              {
+                "id": "tooluse_zCuxNyyAMGD1ZYJ9Cjpd34",
+                "name": "manage_todo_list",
+                "progressMessage": "Starting: *Investigate CORS configuration* (1/2)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 2,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_p6iKGxfz6UglZfp0naBmOR",
+                "name": "read_file",
+                "progressMessage": "Read file [application.yml](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/resources/application.yml), lines 1 to 80",
+                "status": "completed",
+                "result": []
+              },
+              {
+                "id": "tooluse_Agu8yKK0II4QQmRDXIxP0y",
+                "name": "list_dir",
+                "progressMessage": "Read directory [gateway](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/java/com/fooddelivery/gateway)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 3,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_WJymNPNMii8YWijzb60xcJ",
+                "name": "list_dir",
+                "progressMessage": "Read directory [config](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/java/com/fooddelivery/gateway/config)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 4,
+            "reply": "The issue is that there\u0027s only a `CorsWebFilter` configured, but in Spring Cloud Gateway, there can be conflicts between the CORS filter and the gateway\u0027s routing mechanism. The preflight OPTIONS request might be getting routed before the CORS filter processes it, or there might be an issue with filter ordering.\n\nLet me update the CORS configuration to ensure it works properly with Spring Cloud Gateway:",
+            "toolCalls": [
+              {
+                "id": "tooluse_JTF9Kkz3tP6IF8eLkyzuev",
+                "name": "manage_todo_list",
+                "progressMessage": "Starting: *Fix CORS for preflight requests* (2/2)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 5,
+            "reply": "I\u0027ll fix this by:\n1. Adding CORS configuration directly in `application.yml` (Spring Cloud Gateway\u0027s native CORS support)\n2. Updating the `CorsConfig.java` to ensure the filter has the highest precedence",
+            "toolCalls": [
+              {
+                "id": "tooluse_VJdjUgSEsq5fmTxGigoMOV",
+                "name": "replace_string_in_file",
+                "progressMessage": "Edited [application.yml](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/resources/application.yml) with replace_string_in_file tool",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 6,
+            "reply": "Now let me update the `CorsConfig.java` to ensure the filter has the highest priority and properly handles preflight requests:",
+            "toolCalls": [
+              {
+                "id": "tooluse_xqMbPujVwiPnbdiq2yolKU",
+                "name": "replace_string_in_file",
+                "progressMessage": "Edited [CorsConfig.java](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/java/com/fooddelivery/gateway/config/CorsConfig.java) with replace_string_in_file tool",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 7,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_AqXjVhD3p1KTpgy3imz4Is",
+                "name": "get_errors",
+                "progressMessage": "Ran get_errors tool",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 8,
+            "reply": "The YAML errors are just from the IDE\u0027s incorrect schema detection (trying to validate it as \"Enonic XP Application\" instead of Spring Boot). The Java file has no errors. Let me verify the Java file specifically has no compile errors:",
+            "toolCalls": [
+              {
+                "id": "tooluse_wQsT6Ynp3JoQk35h338sfW",
+                "name": "read_file",
+                "progressMessage": "Read file [CorsConfig.java](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/java/com/fooddelivery/gateway/config/CorsConfig.java), lines 1 to 80",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 9,
+            "reply": "The file looks good. Now let me verify the application.yml looks correct:",
+            "toolCalls": [
+              {
+                "id": "tooluse_r7VxzrA1KiTck2QqvPwTQc",
+                "name": "read_file",
+                "progressMessage": "Read file [application.yml](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/resources/application.yml), lines 1 to 100",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 10,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_Y8V5TA87T0yaGICCOfQg1V",
+                "name": "manage_todo_list",
+                "progressMessage": "Completed: *Fix CORS for preflight requests* (2/2)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 11,
+            "reply": "I\u0027ve made the following changes to fix the CORS issue:\n\n## Changes Made:\n\n### 1. `application.yml` - Added Spring Cloud Gateway\u0027s native CORS configuration:\n- Added `globalcors` configuration with allowed origins, methods, headers, and credentials\n- Added `add-to-simple-url-handler-mapping: true` which is **critical** - this ensures CORS preflight (OPTIONS) requests are handled by the gateway even for non-routed paths\n- Added `DedupeResponseHeader` filter to prevent duplicate CORS headers\n\n### 2. `CorsConfig.java` - Enhanced the CORS filter:\n- Added a `corsPreflightFilter` with `@Order(Ordered.HIGHEST_PRECEDENCE)` that explicitly handles OPTIONS requests **before** any other filter\n- This ensures preflight requests get immediate CORS headers without being routed to backend services\n\n## Next Steps:\n\n**Restart the API Gateway** for changes to take effect:\n\n```\ncd D:\\MicroservicesArchitecture\\microserviceArchitectureWs\\food-delivery-microservices\\api-gateway\nmvn spring-boot:run\n```\n\nOr if using an IDE, just restart the application.\n\nThe key fix is the combination of:\n1. The explicit OPTIONS request handler with highest precedence\n2. The `add-to-simple-url-handler-mapping: true` setting which ensures CORS is applied to all requests including preflight\n3. The `DedupeResponseHeader` filter to prevent duplicate header issues",
+            "toolCalls": []
+          }
+        ],
+        "panelMessages": [],
+        "steps": [],
+        "agentMessages": [],
+        "data": {},
+        "modelName": "Claude Opus 4.5",
+        "billingMultiplier": 1.0
+      },
+      "suggestedTitle": "Fixing CORS Issues in Spring Cloud Gateway",
+      "turnId": "cb5204b1-0d58-4c96-99e9-dade01f0591a",
+      "role": "copilot",
+      "timestamp": "2026-06-01T10:23:30.891109700Z"
+    },
+    {
+      "message": {
+        "text": "restorents are null"
+      },
+      "currentDocument": {
+        "uri": "/api-gateway/src/main/java/com/fooddelivery/gateway/config/CorsConfig.java"
+      },
+      "references": [],
+      "ignoredSkills": [],
+      "userLanguage": "en",
+      "source": "panel",
+      "model": "Claude Opus 4.5",
+      "chatMode": "Agent",
+      "customChatModeId": "Agent",
+      "needToolCallConfirmation": true,
+      "turnId": "b6fb6c23-9bb7-4006-8b1a-f6f4862d3cb0",
+      "role": "user",
+      "timestamp": "2026-06-01T10:28:27.797287100Z"
+    },
+    {
+      "reply": {
+        "annotations": [],
+        "references": [],
+        "hideText": false,
+        "notifications": [],
+        "followups": [],
+        "errorMessages": [],
+        "editAgentRounds": [
+          {
+            "roundId": 1,
+            "reply": "The file shown has some corruption at the top (it contains command text that shouldn\u0027t be there). Let me fix that first, then investigate the restaurants being null issue.",
+            "toolCalls": [
+              {
+                "id": "tooluse_RUe9aHf60T483s2x838BUp",
+                "name": "replace_string_in_file",
+                "progressMessage": "Edited [CorsConfig.java](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/api-gateway/src/main/java/com/fooddelivery/gateway/config/CorsConfig.java) with replace_string_in_file tool",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 2,
+            "reply": "Now let me investigate the restaurants being null issue. Let me check the restaurant service:",
+            "toolCalls": [
+              {
+                "id": "tooluse_emgKGpsNnqe3pS7AmoOQEW",
+                "name": "list_dir",
+                "progressMessage": "Read directory [com](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com)",
+                "status": "completed",
+                "result": []
+              },
+              {
+                "id": "tooluse_7oO7oCfg0aH6OUu3jekqEF",
+                "name": "read_file",
+                "progressMessage": "Read file [application.properties](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/resources/application.properties), lines 1 to 50",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 3,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_cP7fk1mIIgf0Mgwg6TB75t",
+                "name": "list_dir",
+                "progressMessage": "Read directory [fooddelivery](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com/fooddelivery)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 4,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_xICt2vl3QkOqTjugZ7QhPQ",
+                "name": "list_dir",
+                "progressMessage": "Read directory [restaurantservice](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com/fooddelivery/restaurantservice)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 5,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_LpFfs2SXhf3jPxMmDoevGs",
+                "name": "list_dir",
+                "progressMessage": "Read directory [controller](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com/fooddelivery/restaurantservice/controller)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 6,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_zkYpG5sUYspQ2eU6IZNYNj",
+                "name": "read_file",
+                "progressMessage": "Read file [RestaurantController.java](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com/fooddelivery/restaurantservice/controller/RestaurantController.java), lines 1 to 150",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 7,
+            "reply": "",
+            "toolCalls": [
+              {
+                "id": "tooluse_tI8GtdFiJnTexSHjvUWuhF",
+                "name": "read_file",
+                "progressMessage": "Read file [RestaurantService.java](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com/fooddelivery/restaurantservice/service/RestaurantService.java), lines 1 to 100",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 8,
+            "reply": "The service and controller look fine. The issue is likely that:\n\n1. There\u0027s no data in the database\n2. The restaurant-service is not running or not registered with Eureka\n3. There\u0027s still a CORS issue\n\nLet me check if there\u0027s an issue with the API Gateway routing or if we need to verify the services are running. Let me also check the entity to understand the data structure:",
+            "toolCalls": [
+              {
+                "id": "tooluse_pWEh4uFVWc0LWkcHQH78we",
+                "name": "read_file",
+                "progressMessage": "Read file [Restaurant.java](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com/fooddelivery/restaurantservice/entity/Restaurant.java), lines 1 to 60",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 9,
+            "reply": "The \"restaurants are null\" issue most likely means the database has no restaurant data. Let me create a data initialization script to seed some sample restaurants:",
+            "toolCalls": [
+              {
+                "id": "tooluse_tSYKuupzjArIZcGmy7tuQ5",
+                "name": "create_file",
+                "progressMessage": "Created [DataInitializer.java](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com/fooddelivery/restaurantservice/config/DataInitializer.java)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 10,
+            "reply": "Now let me check the MenuItem entity to ensure the price type matches:",
+            "toolCalls": [
+              {
+                "id": "tooluse_r4EJUlJ7zwzMEcctwGzJdk",
+                "name": "read_file",
+                "progressMessage": "Read file [MenuItem.java](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/java/com/fooddelivery/restaurantservice/entity/MenuItem.java), lines 1 to 50",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 11,
+            "reply": "Good, the entity uses `BigDecimal` for price which matches. Let me verify the file has no errors:",
+            "toolCalls": [
+              {
+                "id": "tooluse_UBwrZUArU5aseAEUZXCgMd",
+                "name": "get_errors",
+                "progressMessage": "Ran get_errors tool",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 12,
+            "reply": "No errors. Now **restart the restaurant-service** and it will automatically seed 5 restaurants with menu items when it starts up.\n\nLet me also verify the API Gateway routes are correct for restaurants:",
+            "toolCalls": [
+              {
+                "id": "tooluse_hVPr9pHSEieKKi6HiTTaRO",
+                "name": "grep_search",
+                "progressMessage": "Searched for text in files matching query: restaurant-service",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 13,
+            "reply": "The routing is configured. Here\u0027s what I\u0027ve done:\n\n## Summary\n\n1. **Fixed the corrupted `CorsConfig.java`** - Removed the command text that was accidentally pasted at the top\n\n2. **Created `DataInitializer.java`** - This will automatically seed the database with 5 sample restaurants and their menu items when the restaurant-service starts:\n   - 🍕 Mario\u0027s Pizza (Italian)\n   - 🍔 Burger Barn (American)\n   - 🍣 Tokyo Sushi (Japanese)\n   - 🍛 Spice Garden (Indian)\n   - 🥢 Golden Dragon (Chinese)\n\n## To fix the \"restaurants are null\" issue:\n\n1. **Restart the restaurant-service**:\n   ```\n   cd D:\\MicroservicesArchitecture\\microserviceArchitectureWs\\food-delivery-microservices\\restaurant-service\n   mvn spring-boot:run\n   ```\n\n2. **Make sure all services are running**:\n   - Eureka Server (port 8761)\n   - API Gateway (port 8080)\n   - Restaurant Service (port 8082)\n\n3. **Test the endpoint** directly:\n   ```\n   http://localhost:8080/api/restaurants\n   ```\n\nThe DataInitializer will automatically populate the database with sample data on startup (only if the restaurants table is empty).",
+            "toolCalls": []
+          }
+        ],
+        "panelMessages": [],
+        "steps": [],
+        "agentMessages": [],
+        "data": {},
+        "modelName": "Claude Opus 4.5",
+        "billingMultiplier": 1.0
+      },
+      "suggestedTitle": "Resolving CORS and Restaurant Data Issues",
+      "turnId": "620c9f50-fcb8-471a-a141-065967d916b2",
+      "role": "copilot",
+      "timestamp": "2026-06-01T10:28:28.059355900Z"
+    },
+    {
+      "message": {
+        "text": "give me inset scriptd"
+      },
+      "currentDocument": {
+        "uri": "/restaurant-service/src/main/java/com/fooddelivery/restaurantservice/config/DataInitializer.java"
+      },
+      "references": [],
+      "ignoredSkills": [],
+      "userLanguage": "en",
+      "source": "panel",
+      "model": "Claude Opus 4.5",
+      "chatMode": "Agent",
+      "customChatModeId": "Agent",
+      "needToolCallConfirmation": true,
+      "turnId": "58f7fb82-e31d-43b8-9f87-72543ccacbbb",
+      "role": "user",
+      "timestamp": "2026-06-01T10:31:01.154660700Z"
+    },
+    {
+      "reply": {
+        "annotations": [],
+        "references": [],
+        "hideText": false,
+        "notifications": [],
+        "followups": [],
+        "errorMessages": [],
+        "editAgentRounds": [
+          {
+            "roundId": 1,
+            "reply": "I\u0027ll create SQL insert scripts for you to directly populate the database with restaurant and menu item data.",
+            "toolCalls": [
+              {
+                "id": "tooluse_aEPnGNILdbZDjIdznYdqnk",
+                "name": "create_file",
+                "progressMessage": "Created [data.sql](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/resources/data.sql)",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          },
+          {
+            "roundId": 2,
+            "reply": "Now let me also update the `application.properties` to enable the SQL script execution on startup:",
+            "toolCalls": [
+              {
+                "id": "tooluse_NsfG6ryoujUpIwZnPnUE9V",
+                "name": "replace_string_in_file",
+                "progressMessage": "Edited [application.properties](file:///d%3A/MicroservicesArchitecture/microserviceArchitectureWs/food-delivery-microservices/restaurant-service/src/main/resources/application.properties) with replace_string_in_file tool",
+                "status": "completed",
+                "result": []
+              }
+            ]
+          }
+        ],
+        "panelMessages": [],
+        "steps": [],
+        "agentMessages": [],
+        "data": {},
+        "billingMultiplier": 0.0
+      },
+      "turnId": "e3409531-37b6-458f-8fd1-c7a9ae88ee5b",
+      "role": "copilot",
+      "timestamp": "2026-06-01T10:31:01.427309Z"
+    }
+  ],
+  "creationDate": "2026-06-01T10:14:18.866122100Z",
+  "lastMessageDate": "2026-06-01T10:31:47.719183100Z",
+  "todos": [
+    {
+      "id": 1,
+      "title": "Investigate CORS configuration",
+      "description": "Check why CORS preflight requests are failing in API Gateway",
+      "status": "completed"
+    },
+    {
+      "id": 2,
+      "title": "Fix CORS for preflight requests",
+      "description": "Ensure OPTIONS requests get proper CORS headers by adding CORS config in application.yml and improving CorsConfig",
+      "status": "completed"
+    }
+  ]
+}

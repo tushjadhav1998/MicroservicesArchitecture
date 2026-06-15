@@ -1,0 +1,90 @@
+<!-- Loading State -->
+<div *ngIf="isLoading" class="loading-container">
+  <div class="spinner"></div>
+</div>
+
+<!-- Error State -->
+<div *ngIf="errorMessage && !isLoading" class="container">
+  <div class="alert alert-danger mt-4">
+    {{ errorMessage }}
+    <a routerLink="/restaurants" class="btn btn-sm btn-outline">Back to Restaurants</a>
+  </div>
+</div>
+
+<!-- Restaurant Detail -->
+<div *ngIf="restaurant && !isLoading" class="restaurant-detail">
+  <!-- Hero Section -->
+  <div class="restaurant-hero">
+    <img [src]="restaurant.imageUrl || getDefaultImage()" [alt]="restaurant.name" class="hero-image">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <a routerLink="/restaurants" class="back-link">
+        <span class="material-icons">arrow_back</span>
+        Back to Restaurants
+      </a>
+      
+      <div class="restaurant-info">
+        <span class="status-badge" [class.open]="restaurant.isOpen">
+          {{ restaurant.isOpen ? 'Open Now' : 'Closed' }}
+        </span>
+        <h1>{{ restaurant.name }}</h1>
+        <p *ngIf="restaurant.description">{{ restaurant.description }}</p>
+        
+        <div class="meta-row">
+          <div class="rating" *ngIf="restaurant.rating">
+            <span class="material-icons">star</span>
+            <span>{{ restaurant.rating | number:'1.1-1' }}</span>
+          </div>
+          <span *ngIf="restaurant.cuisine" class="cuisine">{{ restaurant.cuisine }}</span>
+          <span class="address">
+            <span class="material-icons">location_on</span>
+            {{ restaurant.address }}
+          </span>
+          <span *ngIf="restaurant.phone" class="phone">
+            <span class="material-icons">phone</span>
+            {{ restaurant.phone }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Section -->
+  <div class="container menu-section">
+    <div class="section-header">
+      <h2>Menu</h2>
+      <p>{{ menuItems.length }} items available</p>
+    </div>
+
+    <div *ngIf="menuItems.length === 0" class="empty-state">
+      <span class="material-icons empty-state-icon">restaurant_menu</span>
+      <h3 class="empty-state-title">No menu items available</h3>
+      <p class="empty-state-text">This restaurant hasn't added any items to their menu yet.</p>
+    </div>
+
+    <div *ngFor="let category of categories" class="menu-category">
+      <h3 class="category-title">{{ category }}</h3>
+      <div class="menu-items">
+        <app-menu-item-card
+          *ngFor="let item of groupedMenuItems.get(category)"
+          [menuItem]="item"
+          [quantity]="getItemQuantity(item.id)"
+          (addToCart)="onAddToCart($event)"
+          (updateQuantity)="onUpdateQuantity($event)"
+        ></app-menu-item-card>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Warning Modal -->
+<div *ngIf="showCartWarning" class="modal-overlay" (click)="closeCartWarning()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h3>Replace cart items?</h3>
+    <p>Your cart contains items from another restaurant. Would you like to clear your cart and add items from {{ restaurant?.name }}?</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" (click)="closeCartWarning()">Cancel</button>
+      <button class="btn btn-primary" (click)="confirmClearCart()">Clear Cart & Add</button>
+    </div>
+  </div>
+</div>

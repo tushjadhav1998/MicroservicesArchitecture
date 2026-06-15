@@ -1,0 +1,85 @@
+<div class="dashboard">
+  <div class="dashboard-header">
+    <div>
+      <h1>My Restaurants</h1>
+      <p>Manage your restaurants and menus</p>
+    </div>
+    <a routerLink="/restaurant-owner/restaurants/create" class="btn btn-primary add-btn">
+      <span class="material-icons">add</span>
+      Add Restaurant
+    </a>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner-lg"></div>
+    <p>Loading your restaurants...</p>
+  </div>
+
+  <!-- Empty State (shows when no restaurants and not loading) -->
+  <div *ngIf="!isLoading && restaurants.length === 0" class="empty-state">
+    <span class="material-icons empty-icon">store</span>
+    <h3>No Restaurants Yet</h3>
+    <p>Get started by adding your first restaurant</p>
+    <a routerLink="/restaurant-owner/restaurants/create" class="btn btn-primary">
+      <span class="material-icons">add</span>
+      Add Your First Restaurant
+    </a>
+  </div>
+
+  <!-- Restaurant Cards Grid -->
+  <div *ngIf="!isLoading && restaurants.length > 0" class="restaurant-grid">
+    <div *ngFor="let restaurant of restaurants" class="restaurant-card">
+      <div class="card-image">
+        <img [src]="restaurant.imageUrl || getDefaultImage()" [alt]="restaurant.name">
+        <span class="status-badge" [class.open]="restaurant.isOpen" [class.closed]="!restaurant.isOpen">
+          {{ restaurant.isOpen ? 'Open' : 'Closed' }}
+        </span>
+      </div>
+
+      <div class="card-body">
+        <h3 class="restaurant-name">{{ restaurant.name }}</h3>
+        <p class="restaurant-cuisine" *ngIf="restaurant.cuisine">
+          <span class="material-icons">restaurant</span>
+          {{ restaurant.cuisine }}
+        </p>
+        <p class="restaurant-address">
+          <span class="material-icons">location_on</span>
+          {{ restaurant.address }}
+        </p>
+        <div class="rating" *ngIf="restaurant.rating">
+          <span class="material-icons">star</span>
+          <span>{{ restaurant.rating | number:'1.1-1' }}</span>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="action-btn" title="Toggle Status" (click)="toggleStatus(restaurant)">
+          <span class="material-icons">{{ restaurant.isOpen ? 'toggle_on' : 'toggle_off' }}</span>
+        </button>
+        <button class="action-btn" title="Manage Menu" (click)="manageMenu(restaurant.id)">
+          <span class="material-icons">menu_book</span>
+        </button>
+        <button class="action-btn" title="Edit" (click)="editRestaurant(restaurant.id)">
+          <span class="material-icons">edit</span>
+        </button>
+        <button class="action-btn delete" title="Delete" (click)="confirmDelete(restaurant)">
+          <span class="material-icons">delete</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="showDeleteModal" class="modal-overlay" (click)="cancelDelete()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <span class="material-icons modal-icon">warning</span>
+    <h3>Delete Restaurant?</h3>
+    <p>Are you sure you want to delete <strong>{{ restaurantToDelete?.name }}</strong>? This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+      <button class="btn btn-danger" (click)="deleteRestaurant()">Delete</button>
+    </div>
+  </div>
+</div>

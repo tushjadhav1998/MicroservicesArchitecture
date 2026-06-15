@@ -1,0 +1,310 @@
+================================================================================
+                    SEQUENCE DIAGRAM: /api/auth/register
+================================================================================
+
+SEQUENCE OF INTERACTIONS:
+
+Client                  API Gateway             User-Service            Database
+  │                         │                         │                    │
+  │                         │                         │                    │
+  │ 1. POST /api/auth/      │                         │                    │
+  │    register             │                         │                    │
+  ├────────────────────────>│                         │                    │
+  │                         │                         │                    │
+  │                         │ 2. Route lookup         │                    │
+  │                         │ (Eureka query)          │                    │
+  │                         ├──────────────┐          │                    │
+  │                         │              │          │                    │
+  │                         │<─────────────┘          │                    │
+  │                         │ Found: lb://user-service
+  │                         │                         │                    │
+  │                         │ 3. Forward request      │                    │
+  │                         │ POST /api/auth/register │                    │
+  │                         ├────────────────────────>│                    │
+  │                         │                         │                    │
+  │                         │                         │ 4. UserController │
+  │                         │                         │    hit            │
+  │                         │                         ├────────┐          │
+  │                         │                         │        │          │
+  │                         │                         │<───────┘          │
+  │                         │                         │                   │
+  │                         │                         │ 5. Validate input │
+  │                         │                         │ (Jakarta)         │
+  │                         │                         ├────────┐          │
+  │                         │                         │        │          │
+  │                         │                         │<───────┘          │
+  │                         │                         │                   │
+  │                         │                         │ 6. Check email    │
+  │                         │                         │    duplicate      │
+  │                         │                         ├──────────────────>│
+  │                         │                         │ SELECT COUNT(*)   │
+  │                         │                         │ FROM users WHERE  │
+  │                         │                         │ email = ?         │
+  │                         │                         │<──────────────────┤
+  │                         │                         │ Result: 0 (new)   │
+  │                         │                         │                   │
+  │                         │                         │ 7. Create User    │
+  │                         │                         │    object         │
+  │                         │                         ├────────┐          │
+  │                         │                         │        │          │
+  │                         │                         │<───────┘          │
+  │                         │                         │                   │
+  │                         │                         │ 8. Encode         │
+  │                         │                         │    password       │
+  │                         │                         │    (BCrypt)       │
+  │                         │                         ├────────┐          │
+  │                         │                         │        │          │
+  │                         │                         │<───────┘ 100-200ms
+  │                         │                         │                   │
+  │                         │                         │ 9. Save to DB     │
+  │                         │                         ├──────────────────>│
+  │                         │                         │ INSERT INTO users │
+  │                         │                         │ (id, name, email, │
+  │                         │                         │  password, phone, │
+  │                         │                         │  address, role)   │
+  │                         │                         │<──────────────────┤
+  │                         │                         │ Record saved with │
+  │                         │                         │ id = 1            │
+  │                         │                         │                   │
+  │                         │                         │ 10. Generate JWT  │
+  │                         │                         │     token         │
+  │                         │                         ├────────┐          │
+  │                         │                         │        │          │
+  │                         │                         │<───────┘          │
+  │                         │                         │                   │
+  │                         │                         │ 11. Build         │
+  │                         │                         │     response      │
+  │                         │                         ├────────┐          │
+  │                         │                         │        │          │
+  │                         │                         │<───────┘          │
+  │                         │                         │                   │
+  │                         │ 12. Return HTTP 201    │                   │
+  │                         │     with body          │                   │
+  │                         │<────────────────────────┤                   │
+  │                         │                         │                   │
+  │ 13. Return HTTP 201     │                         │                   │
+  │     with body           │                         │                   │
+  │<────────────────────────┤                         │                   │
+  │                         │                         │                   │
+  │ 14. Client stores       │                         │                   │
+  │     JWT token           │                         │                   │
+  ├────────────┐            │                         │                   │
+  │            │            │                         │                   │
+  │<───────────┘            │                         │                   │
+  │                         │                         │                   │
+
+
+================================================================================
+                    PARALLEL OPERATIONS (if applicable)
+================================================================================
+
+Normal Flow (Sequential):
+┌──────────┬────────────┬──────────────┬────────────┐
+│Validate  │Check DB    │Encode Pwd    │Save to DB  │
+│1-2ms     │5-10ms      │100-200ms     │10-50ms     │
+└──────────┴────────────┴──────────────┴────────────┘
+Total: 150-300ms
+
+Note: Most operations are sequential (dependencies on previous step)
+
+================================================================================
+                    CALL STACK DURING PROCESSING
+================================================================================
+
+Thread Stack:
+┌─────────────────────────────────────────────────────┐
+│ RequestDispatcherServlet.doDispatch()               │
+│   └─ DispatcherServlet.getHandler()                 │
+│       └─ RequestMappingHandlerMapping.getHandler()  │
+│           └─ RequestMappingInfo.getMatchingCondition()
+│               └─ UserController.register()          │
+│                   └─ userService.register()         │
+│                       ├─ userRepository.existsByEmail()
+│                       ├─ passwordEncoder.encode()   │
+│                       ├─ userRepository.save()      │
+│                       ├─ jwtUtil.generateToken()    │
+│                       └─ mapToResponse()            │
+│   └─ HandlerAdapter.handle()                        │
+│       └─ ResponseEntity serialization (JSON)        │
+│           └─ HttpMessageConverter                   │
+└─────────────────────────────────────────────────────┘
+
+================================================================================
+                    STATE TRANSITIONS
+================================================================================
+
+CLIENT STATE:
+┌─────────────┐  "Send request"  ┌──────────────┐
+│   Waiting   ├────────────────>│   Pending    │
+└─────────────┘                  └──────┬───────┘
+                                        │ "Receive response"
+                                        ▼
+                                ┌──────────────┐
+                                │  Registered  │
+                                │ (has JWT)    │
+                                └──────────────┘
+
+SERVICE STATE:
+┌──────────┐  "Request arrives"  ┌────────────┐
+│  Idle    ├──────────────────>│ Processing │
+└──────────┘                     └──────┬─────┘
+                                        │ "Save user"
+                                        ▼
+                                ┌────────────┐
+                                │ Persisted  │
+                                └──────┬─────┘
+                                        │ "Generate response"
+                                        ▼
+                                ┌────────────┐
+                                │ Responding │
+                                └──────┬─────┘
+                                        │ "Response sent"
+                                        ▼
+                                ┌────────────┐
+                                │  Idle      │
+                                └────────────┘
+
+DATABASE STATE:
+┌─────────────┐  "INSERT query"  ┌─────────────────┐
+│ Empty table ├────────────────>│ Writing to disk │
+│ (before)    │                  └────────┬────────┘
+└─────────────┘                          │ "Commit"
+                                        ▼
+                                ┌─────────────────┐
+                                │ User record 1   │
+                                │ exists in DB    │
+                                │ (after)         │
+                                └─────────────────┘
+
+================================================================================
+                    DETAILED METHOD CALLS
+================================================================================
+
+1. UserController.register(UserRequestDTO request)
+   ├─ log.info("=== REGISTER ENDPOINT HIT ===")
+   ├─ log.info("Request received: name={}, email={}, phone={}")
+   └─ return ResponseEntity.status(HttpStatus.CREATED)
+       .body(userService.register(request))
+
+2. UserService.register(UserRequestDTO request)
+   ├─ log.info("Registering user with email: {}", request.getEmail())
+   ├─ if (userRepository.existsByEmail(request.getEmail()))
+   │   └─ throw new DuplicateResourceException(...)
+   │
+   ├─ User user = new User()
+   ├─ user.setName(request.getName())
+   ├─ user.setEmail(request.getEmail())
+   ├─ user.setPassword(
+   │   passwordEncoder.encode(request.getPassword())
+   │ )
+   ├─ user.setPhone(request.getPhone())
+   ├─ user.setAddress(request.getAddress())
+   │
+   ├─ user = userRepository.save(user)
+   ├─ String token = jwtUtil.generateToken(
+   │   user.getEmail(), 
+   │   user.getRole().name()
+   │ )
+   │
+   ├─ AuthResponseDTO response = new AuthResponseDTO()
+   ├─ response.setToken(token)
+   ├─ response.setUser(mapToResponse(user))
+   └─ return response
+
+3. UserRepository.existsByEmail(String email)
+   ├─ Generated JPA Query: SELECT COUNT(*) FROM users WHERE email = ?
+   └─ return count > 0
+
+4. UserRepository.save(User user)
+   ├─ Generated JPA Query: INSERT INTO users (...) VALUES (...)
+   ├─ AUTO_INCREMENT: id generated
+   └─ return user (with id set)
+
+5. JwtUtil.generateToken(String email, String role)
+   ├─ Create Header: {"alg":"HS256","typ":"JWT"}
+   ├─ Create Claims: {"sub":email,"role":role,"iat":now,"exp":now+24h}
+   ├─ Encode Header (Base64URL)
+   ├─ Encode Claims (Base64URL)
+   ├─ Sign with HMACSHA256(header.claims, secret)
+   └─ return header.claims.signature
+
+6. UserService.mapToResponse(User user)
+   ├─ Create UserResponseDTO
+   ├─ Set id, name, email, phone, address, role, createdAt
+   └─ return response
+
+================================================================================
+                    ERROR HANDLING FLOW
+================================================================================
+
+When error occurs:
+
+1. Exception thrown in UserService
+   └─ DuplicateResourceException OR ValidationException OR ...
+
+2. Spring catches exception
+
+3. ExceptionHandler (if exists) processes it
+
+4. Returns error response:
+   {
+     "status": 400 OR 409 OR 500,
+     "message": "...",
+     "timestamp": "2026-05-28T10:30:45",
+     "path": "/api/auth/register"
+   }
+
+5. Gateway returns error to client
+
+6. Client receives error
+
+================================================================================
+                    DATA PERSISTENCE SEQUENCE
+================================================================================
+
+Memory (Java Object)
+    ↓
+    │ userRepository.save(user)
+    ▼
+Hibernate Persistence Context
+    ├─ Detects entity is new (id is null)
+    ├─ Generates INSERT statement
+    └─ Schedules flush
+    ↓
+    │ Transaction flush
+    ▼
+Database Connection Pool
+    ├─ Gets connection from pool
+    └─ Sends SQL to MySQL
+    ↓
+    │
+    ▼
+MySQL Server Process
+    ├─ Parses SQL INSERT
+    ├─ Validates constraints
+    ├─ Generates next AUTO_INCREMENT id
+    ├─ Writes to memory buffer
+    └─ Writes to disk (WAL log)
+    ↓
+    │
+    ▼
+Database Disk Storage
+    ├─ Row inserted: ID=1
+    ├─ All columns populated
+    └─ Ready for SELECT queries
+    ↓
+    │ Return success
+    ▼
+Hibernate
+    ├─ Marks entity as managed
+    ├─ Sets generated id on entity
+    └─ Returns entity
+    ↓
+    │
+    ▼
+UserService
+    ├─ Has entity with id=1
+    ├─ Generates JWT
+    └─ Returns response
+
+================================================================================

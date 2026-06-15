@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><user username="tusharSai1052">
+    <conversations>
+        <conversation conversationId="c91857b1-6d74-4768-b065-05ef5cb7a84f" creationDate="2026-05-26T05:35:45.942573900Z" lastMessageDate="2026-05-26T05:47:37.776395700Z" title="can fix the erros in   notification-service order-..."/>
+        <conversation conversationId="036e04a7-3b34-4991-bb43-95bf6a59b3ad" creationDate="2026-05-26T05:50:09.526699400Z" lastMessageDate="2026-05-26T06:11:28.202903Z" title="Fixing Lombok Configuration Issues in Eclipse"/>
+        <conversation conversationId="394d8649-66b7-474e-b247-5cffd6756c06" creationDate="2026-05-26T07:39:38.370607Z" lastMessageDate="2026-05-26T09:07:02.965392900Z" title="Enhancing Order Service Features"/>
+        <conversation conversationId="c19dd48b-1317-43c0-ac3c-d46af3dcbdb1" creationDate="2026-05-26T09:09:28.460436200Z" lastMessageDate="2026-05-26T11:36:00.221171400Z" title="Resolving YAML Validation Issues in Spring Boot Services"/>
+        <conversation conversationId="6c204fc5-9f4e-44a1-9a41-b6eea0c2e302" creationDate="2026-05-26T12:00:45.125143200Z" lastMessageDate="2026-05-27T06:07:12.345088600Z" title="Debugging 400 Bad Request Errors in User Registration"/>
+        <conversation conversationId="1a6bd87d-c454-4cc7-9e13-b32a72729233" creationDate="2026-05-27T18:39:57.284005100Z" lastMessageDate="2026-05-27T22:16:37.205858400Z" title="Monitoring Microservices Health"/>
+        <conversation conversationId="c1db2949-bc3b-49bf-a941-e772821b798c" creationDate="2026-05-28T06:10:48.233586600Z" lastMessageDate="2026-05-28T18:14:54.819891200Z" title="Understanding Kafka in Microservices Architecture"/>
+        <conversation conversationId="" creationDate="2026-05-28T18:14:56.701355900Z" lastMessageDate="2026-05-28T18:14:56.701355900Z" title=""/>
+        <conversation conversationId="b3720d45-b6ec-4f2a-94bd-ec11051985b5" creationDate="2026-05-28T18:20:55.550935100Z" lastMessageDate="2026-06-01T10:12:20.758633Z" title="Testing Angular Frontend with Microservices"/>
+        <conversation conversationId="b73db6f6-8390-4e41-b0d3-ff9bade96bee" creationDate="2026-06-01T10:14:18.866122100Z" lastMessageDate="2026-06-01T10:31:47.719183100Z" title="Resolving CORS and Restaurant Data Issues"/>
+        <conversation conversationId="78027b95-fa9d-44cf-a963-f61c2ea26b1b" creationDate="2026-06-01T10:33:09.391907400Z" lastMessageDate="2026-06-01T11:50:52.136328100Z" title="Securing Order Placement with JWT"/>
+        <conversation conversationId="2fffa8b9-2dfb-4c94-b8ff-2ddcc7e8f83d" creationDate="2026-06-01T11:59:45.080971200Z" lastMessageDate="2026-06-01T12:21:51.815346800Z" title="Restaurant Owner Login and Management Flow"/>
+        <conversation conversationId="fc067f7b-e185-4954-831c-185a871c138b" creationDate="2026-06-12T06:14:52.016501700Z" lastMessageDate="2026-06-13T07:57:18.983504700Z" title="Microservices Startup Issues"/>
+        <conversation conversationId="f869d398-1ebf-4664-af7e-8f6da8f57979" creationDate="2026-06-13T07:58:53.643023500Z" lastMessageDate="2026-06-15T06:50:04.342490300Z" title="Managing Microservices Startup and Health Check"/>
+    </conversations>
+</user>

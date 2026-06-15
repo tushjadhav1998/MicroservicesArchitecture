@@ -1,0 +1,375 @@
+================================================================================
+                    ARCHITECTURE DIAGRAM: /api/auth/register
+================================================================================
+
+MICROSERVICES ARCHITECTURE OVERVIEW:
+
+                          ┌──────────────────┐
+                          │   CLIENT LAYER   │
+                          │   (Browser/App)  │
+                          └────────┬─────────┘
+                                   │
+                     HTTP POST /api/auth/register
+                                   │
+                                   ▼
+            ┌──────────────────────────────────────────┐
+            │          API GATEWAY (8080)              │
+            │  ┌────────────────────────────────────┐  │
+            │  │ Spring Cloud Gateway               │  │
+            │  ├────────────────────────────────────┤  │
+            │  │ Route Configuration:               │  │
+            │  │ Pattern: /api/auth/** →            │  │
+            │  │ Target: lb://user-service          │  │
+            │  │                                    │  │
+            │  │ Route Handling:                    │  │
+            │  │ 1. Path extraction                 │  │
+            │  │ 2. Service lookup (Eureka)         │  │
+            │  │ 3. Load balancing                  │  │
+            │  │ 4. Request forwarding              │  │
+            │  │ 5. Response relaying               │  │
+            │  └────────────────────────────────────┘  │
+            └────────────┬────────────────────────────┘
+                         │
+            Eureka Query: /eureka/apps/USER-SERVICE
+                         │
+            ┌────────────▼──────────────────────────────┐
+            │     EUREKA SERVICE REGISTRY (8761)        │
+            │  ┌──────────────────────────────────────┐ │
+            │  │ Services Currently Registered:       │ │
+            │  ├──────────────────────────────────────┤ │
+            │  │ • eureka-server (self)              │ │
+            │  │ • config-server (8888)              │ │
+            │  │ • api-gateway (8080)                │ │
+            │  │ • user-service (8081) ←← HERE      │ │
+            │  │ • restaurant-service (8082)         │ │
+            │  │ • order-service (8083)              │ │
+            │  │ • payment-service (8084)            │ │
+            │  │ • notification-service (8085)       │ │
+            │  └──────────────────────────────────────┘ │
+            └────────────────────────────────────────────┘
+
+            Gateway receives: http://localhost:8081
+
+                         │
+                         ▼
+            ┌────────────────────────────────────────────┐
+            │     USER-SERVICE (8081)                    │
+            │  ┌──────────────────────────────────────┐  │
+            │  │ PRESENTATION LAYER                  │  │
+            │  ├──────────────────────────────────────┤  │
+            │  │ UserController.java                 │  │
+            │  │ ├─ @PostMapping(/auth/register)     │  │
+            │  │ ├─ Input Validation (Jakarta)       │  │
+            │  │ └─ Delegate to service              │  │
+            │  └──────────────────────────────────────┘  │
+            │                  │                         │
+            │                  ▼                         │
+            │  ┌──────────────────────────────────────┐  │
+            │  │ BUSINESS LOGIC LAYER                │  │
+            │  ├──────────────────────────────────────┤  │
+            │  │ UserService.java                    │  │
+            │  │ ├─ Check duplicate email            │  │
+            │  │ ├─ Create User entity               │  │
+            │  │ ├─ Encode password (BCrypt)         │  │
+            │  │ ├─ Call repository.save()           │  │
+            │  │ ├─ Generate JWT token (JwtUtil)     │  │
+            │  │ └─ Build response                   │  │
+            │  └──────────────────────────────────────┘  │
+            │                  │                         │
+            │                  ▼                         │
+            │  ┌──────────────────────────────────────┐  │
+            │  │ PERSISTENCE LAYER                   │  │
+            │  ├──────────────────────────────────────┤  │
+            │  │ UserRepository (JPA)                │  │
+            │  │ ├─ JpaRepository<User, Long>        │  │
+            │  │ ├─ save(User) → INSERT              │  │
+            │  │ ├─ existsByEmail() → SELECT COUNT   │  │
+            │  │ └─ findById() → SELECT              │  │
+            │  └──────────────────────────────────────┘  │
+            │                  │                         │
+            │                  ▼                         │
+            │  ┌──────────────────────────────────────┐  │
+            │  │ SECURITY LAYER                      │  │
+            │  ├──────────────────────────────────────┤  │
+            │  │ JwtUtil.java                        │  │
+            │  │ ├─ Generate token                   │  │
+            │  │ ├─ Algorithm: HS256                 │  │
+            │  │ ├─ Secret key management            │  │
+            │  │ └─ Token signing                    │  │
+            │  │                                    │  │
+            │  │ PasswordEncoder (BCrypt)            │  │
+            │  │ ├─ encode(password)                 │  │
+            │  │ └─ matches(raw, encoded)            │  │
+            │  └──────────────────────────────────────┘  │
+            │                  │                         │
+            └──────────────────┼─────────────────────────┘
+                               │
+                               ▼
+            ┌──────────────────────────────────────────┐
+            │     DATA LAYER (ORM)                     │
+            │  ┌──────────────────────────────────────┐│
+            │  │ Hibernate/JPA                       ││
+            │  │ ├─ Entity mapping (User)             ││
+            │  │ ├─ SQL generation                    ││
+            │  │ ├─ Transaction management            ││
+            │  │ └─ Connection pooling (HikariCP)     ││
+            │  └──────────────────────────────────────┘│
+            └──────────────────┬───────────────────────┘
+                               │
+                               ▼
+            ┌──────────────────────────────────────────┐
+            │     MYSQL DATABASE (3306)                │
+            │  ┌──────────────────────────────────────┐│
+            │  │ Database: microservicesarchitecure   ││
+            │  │                                      ││
+            │  │ Table: users                         ││
+            │  │ ┌────────────────────────────────┐   ││
+            │  │ │ Column       │ Type          │   ││
+            │  │ ├──────────────┼───────────────┤   ││
+            │  │ │ id           │ BIGINT(auto)  │   ││
+            │  │ │ name         │ VARCHAR(255)  │   ││
+            │  │ │ email        │ VARCHAR(255)  │   ││
+            │  │ │              │ UNIQUE        │   ││
+            │  │ │ password     │ VARCHAR(255)  │   ││
+            │  │ │ phone        │ VARCHAR(20)   │   ││
+            │  │ │ address      │ VARCHAR(255)  │   ││
+            │  │ │ role         │ ENUM(Role)    │   ││
+            │  │ │ created_at   │ TIMESTAMP     │   ││
+            │  │ │ updated_at   │ TIMESTAMP     │   ││
+            │  │ └────────────────────────────────┘   ││
+            │  │                                      ││
+            │  │ Current Data (after insert):         ││
+            │  │ ┌────────────────────────────────┐   ││
+            │  │ │ id: 1                         │   ││
+            │  │ │ name: John Doe                │   ││
+            │  │ │ email: john@example.com       │   ││
+            │  │ │ password: $2a$10$...BCrypt   │   ││
+            │  │ │ phone: 9876543210             │   ││
+            │  │ │ address: 123 Main St          │   ││
+            │  │ │ role: CUSTOMER                │   ││
+            │  │ │ created_at: 2026-05-28 10:30 │   ││
+            │  │ └────────────────────────────────┘   ││
+            │  └──────────────────────────────────────┘│
+            └──────────────────────────────────────────┘
+
+================================================================================
+                    TECHNOLOGY STACK
+================================================================================
+
+API Gateway Layer:
+├─ Spring Boot 3.2.0
+├─ Spring Cloud Gateway
+├─ Netflix Eureka Client
+├─ Spring Cloud Load Balancer
+└─ Project Reactor (Reactive)
+
+User Service Layer:
+├─ Spring Boot 3.2.0
+├─ Spring Web MVC (REST)
+├─ Spring Data JPA
+├─ Spring Security
+├─ Hibernate ORM
+└─ Jakarta EE (Validation)
+
+Database Layer:
+├─ MySQL 8.0
+├─ HikariCP Connection Pool
+└─ JDBC Driver
+
+Security Libraries:
+├─ BCrypt (Password Encoding)
+├─ JWT (JSON Web Token)
+├─ Java-JWT Library
+└─ Spring Security Crypto
+
+Utilities:
+├─ Lombok (Annotations)
+├─ SLF4J (Logging)
+├─ Jackson (JSON Serialization)
+└─ Log4j2 (Logging Backend)
+
+================================================================================
+                    REQUEST-RESPONSE LIFECYCLE
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 1: REQUEST PREPARATION (Client)                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0                                                                    │
+│ Client prepares JSON payload:                                              │
+│ {                                                                           │
+│   "name": "John Doe",                                                       │
+│   "email": "john@example.com",                                              │
+│   "password": "Password@123",                                               │
+│   "phone": "9876543210",                                                    │
+│   "address": "123 Main St"                                                  │
+│ }                                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 2: REQUEST TRANSMISSION (Network)                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0 + ~0.5ms (network latency)                                        │
+│ POST http://localhost:8080/api/auth/register HTTP/1.1                      │
+│ Host: localhost:8080                                                        │
+│ Content-Type: application/json                                             │
+│ Content-Length: 143                                                         │
+│ Connection: keep-alive                                                      │
+│                                                                              │
+│ [JSON body]                                                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 3: GATEWAY PROCESSING                                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0 + ~1ms                                                             │
+│ • Gateway receives request on port 8080                                     │
+│ • Matches against configured routes                                         │
+│ • Pattern Match: /api/auth/register matches /api/auth/**                   │
+│ • Target Service: lb://user-service                                        │
+│ • Eureka Lookup: Query eureka:8761 for USER-SERVICE instances             │
+│ • Result: Found user-service at http://localhost:8081                      │
+│ • Load Balancer: Select instance (round-robin)                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 4: SERVICE PROCESSING                                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0 + ~6ms                                                             │
+│ • Request reaches user-service:8081                                         │
+│ • DispatcherServlet routes to UserController                               │
+│ • @PostMapping("/auth/register") matches                                    │
+│ • Input validation (Jakarta Validator)                                      │
+│ • UserService.register() invoked                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 5: BUSINESS LOGIC EXECUTION                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0 + ~7ms                                                             │
+│ • Check: userRepository.existsByEmail()                                     │
+│   - Query: SELECT COUNT(*) FROM users WHERE email = ?                      │
+│   - Database roundtrip: ~5-10ms                                            │
+│ • Password Encoding: BCrypt.encode()                                       │
+│   - Intentionally slow (100-200ms for security)                            │
+│ • User Object Creation: Set all fields                                     │
+│ • Persistence: userRepository.save(user)                                   │
+│   - SQL: INSERT INTO users (...) VALUES (...)                              │
+│   - Database roundtrip: ~10-50ms                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 6: TOKEN GENERATION                                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0 + ~215ms (after BCrypt + DB save)                                 │
+│ • JWT Generation: JwtUtil.generateToken()                                  │
+│   - Header: base64({"alg":"HS256","typ":"JWT"})                           │
+│   - Payload: base64({"sub":"john@...","role":"CUSTOMER","iat":...})       │
+│   - Signature: HMACSHA256(header.payload, secret)                          │
+│   - Result: header.payload.signature                                       │
+│   - Time: ~2-5ms                                                            │
+│                                                                              │
+│ • Response Building:                                                         │
+│   - Create AuthResponseDTO                                                  │
+│   - Set JWT token                                                          │
+│   - Map User entity to UserResponseDTO                                     │
+│   - Time: ~1-2ms                                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 7: RESPONSE SERIALIZATION                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0 + ~218ms                                                           │
+│ • Jackson ObjectMapper serializes AuthResponseDTO to JSON                  │
+│ • HTTP Response Headers:                                                    │
+│   - Status: 201 Created                                                    │
+│   - Content-Type: application/json                                         │
+│   - Content-Length: [calculated]                                           │
+│                                                                              │
+│ • HTTP Response Body:                                                       │
+│   {                                                                         │
+│     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",                 │
+│     "tokenType": "Bearer",                                                 │
+│     "user": {                                                               │
+│       "id": 1,                                                             │
+│       "name": "John Doe",                                                  │
+│       "email": "john@example.com",                                         │
+│       "phone": "9876543210",                                               │
+│       "address": "123 Main St",                                            │
+│       "role": "CUSTOMER",                                                  │
+│       "createdAt": "2026-05-28T10:30:45.123"                              │
+│     }                                                                       │
+│   }                                                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 8: GATEWAY RESPONSE RELAY                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0 + ~223ms                                                           │
+│ • Gateway receives response from user-service                              │
+│ • Restores original request path: /api/auth/register                      │
+│ • Relays response status, headers, and body to client                     │
+│ • Network transmission: ~1ms                                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STAGE 9: CLIENT RECEIVES RESPONSE                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Time: T0 + ~224ms (TOTAL LATENCY)                                          │
+│                                                                              │
+│ HTTP/1.1 201 Created                                                       │
+│ Content-Type: application/json                                             │
+│ Content-Length: 512                                                        │
+│                                                                              │
+│ {                                                                           │
+│   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",                   │
+│   "tokenType": "Bearer",                                                   │
+│   "user": {                                                                 │
+│     "id": 1,                                                               │
+│     "name": "John Doe",                                                    │
+│     "email": "john@example.com",                                           │
+│     "phone": "9876543210",                                                 │
+│     "address": "123 Main St",                                              │
+│     "role": "CUSTOMER",                                                    │
+│     "createdAt": "2026-05-28T10:30:45.123"                                │
+│   }                                                                         │
+│ }                                                                           │
+│                                                                              │
+│ CLIENT ACTIONS:                                                             │
+│ 1. Parse response JSON                                                      │
+│ 2. Store JWT token (localStorage/sessionStorage/cookie)                    │
+│ 3. Store user info                                                          │
+│ 4. Redirect to dashboard/home page                                         │
+│ 5. Use token for future requests:                                          │
+│    Authorization: Bearer eyJhbGciOiJ...                                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                    TIMING BREAKDOWN SUMMARY
+================================================================================
+
+Phase                          Time        Cumulative
+─────────────────────────────────────────────────────
+Request Preparation           ~0ms         0ms
+Network Latency (to gateway)  ~0.5ms       0.5ms
+Gateway Route Match           ~0.5ms       1ms
+Eureka Service Discovery      ~2ms         3ms
+Gateway Forward               ~1ms         4ms
+Network Latency (to service)  ~1ms         5ms
+Controller Execution          ~1ms         6ms
+Input Validation              ~1ms         7ms
+Email Duplicate Check         ~8ms         15ms
+BCrypt Password Encode        ~150ms       165ms
+Create User Object            ~1ms         166ms
+Save to Database              ~30ms        196ms
+JWT Token Generation          ~3ms         199ms
+Response Building             ~1ms         200ms
+JSON Serialization            ~2ms         202ms
+Gateway Return Response       ~2ms         204ms
+Network Latency (to client)   ~1ms         205ms
+─────────────────────────────────────────────────────
+TOTAL END-TO-END LATENCY      ~205-220ms
+
+Dominant Factor: BCrypt Password Encoding (~150ms = 73% of total time)
+
+================================================================================

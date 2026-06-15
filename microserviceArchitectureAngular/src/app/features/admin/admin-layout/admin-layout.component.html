@@ -1,0 +1,56 @@
+<div class="admin-layout" [class.sidebar-collapsed]="isSidebarCollapsed">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="material-icons logo">admin_panel_settings</span>
+      <span class="logo-text" *ngIf="!isSidebarCollapsed">Admin Portal</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/orders" routerLinkActive="active" class="nav-item">
+        <span class="material-icons">receipt_long</span>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">All Orders</span>
+      </a>
+      <a routerLink="/admin/restaurants" routerLinkActive="active" class="nav-item">
+        <span class="material-icons">store</span>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Restaurants</span>
+      </a>
+      <a routerLink="/admin/users" routerLinkActive="active" class="nav-item">
+        <span class="material-icons">people</span>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Users</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="nav-item logout-btn" (click)="logout()">
+        <span class="material-icons">logout</span>
+        <span class="nav-text" *ngIf="!isSidebarCollapsed">Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        <span class="material-icons">{{ isSidebarCollapsed ? 'menu' : 'menu_open' }}</span>
+      </button>
+
+      <div class="navbar-right">
+        <div class="user-info" *ngIf="currentUser">
+          <span class="user-name">{{ currentUser.name }}</span>
+          <span class="user-role">Administrator</span>
+        </div>
+        <div class="user-avatar">
+          <span class="material-icons">account_circle</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

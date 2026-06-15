@@ -1,0 +1,186 @@
+package com.fooddelivery.orderservice.service;
+
+import com.fooddelivery.orderservice.dto.*;
+import com.fooddelivery.orderservice.entity.*;
+import com.fooddelivery.orderservice.feign.*;
+import com.fooddelivery.orderservice.kafka.*;
+import com.fooddelivery.orderservice.repository.OrderRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.util.*;
+
+@Service
+public class OrderService {
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+    private final OrderRepository orderRepository;
+    private final UserClient userClient;
+    private final RestaurantClient restaurantClient;
+    private final OrderEventProducer orderEventProducer;
+
+    public OrderService(OrderRepository orderRepository,
+                        UserClient userClient,
+                        RestaurantClient restaurantClient,
+                        OrderEventProducer orderEventProducer) {
+        this.orderRepository = orderRepository;
+        this.userClient = userClient;
+        this.restaurantClient = restaurantClient;
+        this.orderEventProducer = orderEventProducer;
+    }
+
+    @Transactional
+    public OrderResponseDTO createOrder(OrderRequestDTO request) {
+        log.info("=== CREATE ORDER START ===");
+        log.info("Request: userId={}, restaurantId={}, items={}, address={}", 
+            request.getUserId(), request.getRestaurantId(), 
+            request.getItems() != null ? request.getItems().size() : 0, 
+            request.getDeliveryAddress());
+        
+        // Step 1: Fetch user
+        log.info("Step 1: Fetching user with id: {}", request.getUserId());
+        Map<String, Object> user;
+        try {
+            user = userClient.getUserById(request.getUserId());
+            log.info("User fetched successfully: {}", user);
+        } catch (Exception e) {
+            log.error("Failed to fetch user: {}", e.getMessage(), e);
+            throw e;
+        }
+        
+        // Step 2: Fetch restaurant
+        log.info("Step 2: Fetching restaurant with id: {}", request.getRestaurantId());
+        Map<String, Object> restaurant;
+        try {
+            restaurant = restaurantClient.getRestaurantById(request.getRestaurantId());
+            log.info("Restaurant fetched successfully: {}", restaurant);
+        } catch (Exception e) {
+            log.error("Failed to fetch restaurant: {}", e.getMessage(), e);
+            throw e;
+        }
+        
+        // Step 3: Process menu items
+        log.info("Step 3: Processing {} menu items", request.getItems() != null ? request.getItems().size() : 0);
+        List<OrderItem> items = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        
+        if (request.getItems() == null || request.getItems().isEmpty()) {
+            log.error("No items in order request!");
+            throw new RuntimeException("Order must contain at least one item");
+        }
+        
+        for (OrderRequestDTO.OrderItemRequest itemReq : request.getItems()) {
+            log.info("Fetching menu item with id: {}", itemReq.getMenuItemId());
+            try {
+                Map<String, Object> menuItem = restaurantClient.getMenuItemById(itemReq.getMenuItemId());
+                log.info("Menu item fetched: {}", menuItem);
+                
+                Object priceObj = menuItem.get("price");
+                log.info("Price object: {} (type: {})", priceObj, priceObj != null ? priceObj.getClass().getName() : "null");
+                
+                BigDecimal price = new BigDecimal(priceObj.toString());
+                OrderItem item = new OrderItem();
+                item.setMenuItemId(itemReq.getMenuItemId());
+                item.setMenuItemName((String) menuItem.get("name"));
+                item.setQuantity(itemReq.getQuantity());
+                item.setPrice(price);
+                items.add(item);
+                total = total.add(price.multiply(BigDecimal.valueOf(itemReq.getQuantity())));
+                log.info("Item added: name={}, price={}, quantity={}", menuItem.get("name"), price, itemReq.getQuantity());
+            } catch (Exception e) {
+                log.error("Failed to process menu item {}: {}", itemReq.getMenuItemId(), e.getMessage(), e);
+                throw e;
+            }
+        }
+        
+        // Step 4: Create and save order
+        log.info("Step 4: Creating order with total: {}", total);
+        Order order = new Order();
+        order.setUserId(request.getUserId());
+        order.setRestaurantId(request.getRestaurantId());
+        order.setTotalAmount(total);
+        order.setDeliveryAddress(request.getDeliveryAddress());
+        
+        try {
+            order = orderRepository.save(order);
+            log.info("Order saved with id: {}", order.getId());
+        } catch (Exception e) {
+            log.error("Failed to save order: {}", e.getMessage(), e);
+            throw e;
+        }
+        
+        // Step 5: Save order items
+        log.info("Step 5: Saving order items");
+        for (OrderItem item : items) { 
+            item.setOrder(order); 
+        }
+        order.setOrderItems(items);
+        
+        try {
+            order = orderRepository.save(order);
+            log.info("Order items saved successfully");
+        } catch (Exception e) {
+            log.error("Failed to save order items: {}", e.getMessage(), e);
+            throw e;
+        }
+        
+        // Step 6: Send Kafka event
+        log.info("Step 6: Sending Kafka event");
+        OrderEvent event = new OrderEvent();
+        event.setOrderId(order.getId());
+        event.setUserId(order.getUserId());
+        event.setUserEmail((String) user.get("email"));
+        event.setStatus(order.getStatus().name());
+        event.setTotalAmount(total);
+        event.setRestaurantName((String) restaurant.get("name"));
+        orderEventProducer.sendOrderEvent(event);
+        
+        log.info("=== CREATE ORDER SUCCESS === Order ID: {}", order.getId());
+        return mapToResponse(order, (String)restaurant.get("name"));
+    }
+
+    public OrderResponseDTO getOrderById(Long id) {
+        Order order = orderRepository.findById(id).orElseThrow(() -> new RuntimeException("Order not found"));
+        Map<String, Object> restaurant = restaurantClient.getRestaurantById(order.getRestaurantId());
+        return mapToResponse(order, (String)restaurant.get("name"));
+    }
+
+    public List<OrderResponseDTO> getOrdersByUserId(Long userId) {
+        return orderRepository.findByUserId(userId).stream().map(o -> {
+            Map<String, Object> restaurant = restaurantClient.getRestaurantById(o.getRestaurantId());
+            return mapToResponse(o, (String)restaurant.get("name"));
+        }).toList();
+    }
+
+    public OrderResponseDTO updateOrderStatus(Long id, String status) {
+        Order order = orderRepository.findById(id).orElseThrow(() -> new RuntimeException("Order not found"));
+        order.setStatus(Order.OrderStatus.valueOf(status));
+        order = orderRepository.save(order);
+        Map<String, Object> restaurant = restaurantClient.getRestaurantById(order.getRestaurantId());
+        return mapToResponse(order, (String)restaurant.get("name"));
+    }
+
+    private OrderResponseDTO mapToResponse(Order o, String restaurantName) {
+        List<OrderResponseDTO.OrderItemResponse> items = o.getOrderItems() != null
+            ? o.getOrderItems().stream().map(i -> {
+                OrderResponseDTO.OrderItemResponse item = new OrderResponseDTO.OrderItemResponse();
+                item.setMenuItemId(i.getMenuItemId());
+                item.setMenuItemName(i.getMenuItemName());
+                item.setQuantity(i.getQuantity());
+                item.setPrice(i.getPrice());
+                return item;
+            }).toList() : List.of();
+        OrderResponseDTO response = new OrderResponseDTO();
+        response.setId(o.getId());
+        response.setUserId(o.getUserId());
+        response.setRestaurantId(o.getRestaurantId());
+        response.setRestaurantName(restaurantName);
+        response.setItems(items);
+        response.setTotalAmount(o.getTotalAmount());
+        response.setStatus(o.getStatus().name());
+        response.setDeliveryAddress(o.getDeliveryAddress());
+        response.setCreatedAt(o.getCreatedAt());
+        return response;
+    }
+}

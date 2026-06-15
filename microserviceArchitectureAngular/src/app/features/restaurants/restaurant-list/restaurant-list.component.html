@@ -1,0 +1,101 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Restaurants</h1>
+    <p>Discover the best food from local restaurants</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="search-box">
+      <span class="material-icons">search</span>
+      <input 
+        type="text" 
+        class="form-control"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search restaurants..."
+      >
+    </div>
+
+    <div class="filter-group">
+      <select 
+        class="form-control"
+        [(ngModel)]="selectedCuisine"
+        (ngModelChange)="onCuisineChange()"
+      >
+        <option value="">All Cuisines</option>
+        <option *ngFor="let cuisine of cuisines" [value]="cuisine">{{ cuisine }}</option>
+      </select>
+    </div>
+
+    <button *ngIf="searchTerm || selectedCuisine" class="btn btn-secondary btn-sm" (click)="clearFilters()">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger">
+    {{ errorMessage }}
+    <button class="btn btn-sm btn-outline" (click)="loadRestaurants()">Try Again</button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && !errorMessage && filteredRestaurants.length === 0" class="empty-state">
+    <span class="material-icons empty-state-icon">restaurant</span>
+    <h3 class="empty-state-title">No restaurants found</h3>
+    <p class="empty-state-text">
+      <ng-container *ngIf="searchTerm || selectedCuisine">
+        Try adjusting your search or filters
+      </ng-container>
+      <ng-container *ngIf="!searchTerm && !selectedCuisine">
+        No restaurants available at the moment
+      </ng-container>
+    </p>
+    <button *ngIf="searchTerm || selectedCuisine" class="btn btn-primary" (click)="clearFilters()">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Restaurant Grid -->
+  <div *ngIf="!isLoading && filteredRestaurants.length > 0" class="restaurant-grid">
+    <div 
+      *ngFor="let restaurant of filteredRestaurants" 
+      class="restaurant-card"
+      routerLink="/restaurants/{{ restaurant.id }}"
+    >
+      <div class="restaurant-image">
+        <img [src]="restaurant.imageUrl || getDefaultImage()" [alt]="restaurant.name">
+        <span class="status-badge" [class.open]="restaurant.isOpen">
+          {{ restaurant.isOpen ? 'Open' : 'Closed' }}
+        </span>
+      </div>
+      
+      <div class="restaurant-content">
+        <div class="restaurant-header">
+          <h3 class="restaurant-name">{{ restaurant.name }}</h3>
+          <div class="rating" *ngIf="restaurant.rating">
+            <span class="material-icons">star</span>
+            <span class="rating-value">{{ restaurant.rating | number:'1.1-1' }}</span>
+          </div>
+        </div>
+
+        <p *ngIf="restaurant.description" class="restaurant-description">
+          {{ restaurant.description }}
+        </p>
+
+        <div class="restaurant-meta">
+          <span *ngIf="restaurant.cuisine" class="cuisine-tag">{{ restaurant.cuisine }}</span>
+          <span class="address">
+            <span class="material-icons">location_on</span>
+            {{ restaurant.address }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,61 @@
+<div class="container">
+  <div class="page-header">
+    <h1>My Orders</h1>
+    <p>Track and manage your orders</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger">
+    {{ errorMessage }}
+    <button class="btn btn-sm btn-outline" (click)="loadOrders()">Try Again</button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && !errorMessage && orders.length === 0" class="empty-state">
+    <span class="material-icons empty-state-icon">receipt_long</span>
+    <h3 class="empty-state-title">No orders yet</h3>
+    <p class="empty-state-text">You haven't placed any orders yet. Start exploring restaurants!</p>
+    <a routerLink="/restaurants" class="btn btn-primary">Browse Restaurants</a>
+  </div>
+
+  <!-- Orders List -->
+  <div *ngIf="!isLoading && orders.length > 0" class="orders-list">
+    <div *ngFor="let order of orders" class="order-card" routerLink="/orders/{{ order.id }}">
+      <div class="order-header">
+        <div class="order-info">
+          <span class="order-id">Order #{{ order.id }}</span>
+          <span class="order-date">{{ formatDate(order.createdAt) }}</span>
+        </div>
+        <span class="order-status badge" [ngClass]="getStatusClass(order.status)">
+          {{ getStatusLabel(order.status) }}
+        </span>
+      </div>
+
+      <div class="order-body">
+        <div class="restaurant-info">
+          <span class="material-icons">restaurant</span>
+          <span class="restaurant-name">{{ order.restaurantName }}</span>
+        </div>
+
+        <div class="order-items">
+          <span *ngFor="let item of order.items; let last = last">
+            {{ item.quantity }}x {{ item.menuItemName }}{{ last ? '' : ', ' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="order-footer">
+        <span class="order-total">Total: ₹{{ order.totalAmount | number:'1.2-2' }}</span>
+        <span class="view-details">
+          View Details
+          <span class="material-icons">chevron_right</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

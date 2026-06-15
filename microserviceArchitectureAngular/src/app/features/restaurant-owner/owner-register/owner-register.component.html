@@ -1,0 +1,118 @@
+<div class="owner-auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="material-icons logo-icon">restaurant</span>
+      <h1>Restaurant Owner Registration</h1>
+      <p>Create your account to manage restaurants</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input
+          type="text"
+          id="name"
+          class="form-control"
+          [class.is-invalid]="f['name'].touched && f['name'].invalid"
+          formControlName="name"
+          placeholder="Your full name"
+        >
+        <div *ngIf="f['name'].touched && f['name'].errors" class="form-error">
+          <span *ngIf="f['name'].errors['required']">Name is required</span>
+          <span *ngIf="f['name'].errors['minlength']">Name must be at least 2 characters</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          class="form-control"
+          [class.is-invalid]="f['email'].touched && f['email'].invalid"
+          formControlName="email"
+          placeholder="owner@restaurant.com"
+        >
+        <div *ngIf="f['email'].touched && f['email'].errors" class="form-error">
+          <span *ngIf="f['email'].errors['required']">Email is required</span>
+          <span *ngIf="f['email'].errors['email']">Please enter a valid email</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            class="form-control"
+            [class.is-invalid]="f['password'].touched && f['password'].invalid"
+            formControlName="password"
+            placeholder="Min 6 characters"
+          >
+          <div *ngIf="f['password'].touched && f['password'].errors" class="form-error">
+            <span *ngIf="f['password'].errors['required']">Password is required</span>
+            <span *ngIf="f['password'].errors['minlength']">Minimum 6 characters</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            class="form-control"
+            [class.is-invalid]="f['confirmPassword'].touched && f['confirmPassword'].invalid"
+            formControlName="confirmPassword"
+            placeholder="Confirm password"
+          >
+          <div *ngIf="f['confirmPassword'].touched && f['confirmPassword'].errors" class="form-error">
+            <span *ngIf="f['confirmPassword'].errors['required']">Please confirm password</span>
+            <span *ngIf="f['confirmPassword'].errors['passwordMismatch']">Passwords do not match</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="phone">Phone Number</label>
+        <input
+          type="tel"
+          id="phone"
+          class="form-control"
+          [class.is-invalid]="f['phone'].touched && f['phone'].invalid"
+          formControlName="phone"
+          placeholder="10-digit phone number"
+        >
+        <div *ngIf="f['phone'].touched && f['phone'].errors" class="form-error">
+          <span *ngIf="f['phone'].errors['required']">Phone is required</span>
+          <span *ngIf="f['phone'].errors['pattern']">Please enter a valid 10-digit number</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="address">Address (Optional)</label>
+        <textarea
+          id="address"
+          class="form-control"
+          formControlName="address"
+          rows="2"
+          placeholder="Your business address"
+        ></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="isLoading">
+        <span *ngIf="!isLoading">Create Account</span>
+        <span *ngIf="isLoading" class="spinner"></span>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Already have an account? <a routerLink="/restaurant-owner/login">Sign In</a></p>
+      <p class="customer-link">Are you a customer? <a routerLink="/register">Customer Registration</a></p>
+    </div>
+  </div>
+</div>

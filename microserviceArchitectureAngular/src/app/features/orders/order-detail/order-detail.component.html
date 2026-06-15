@@ -1,0 +1,153 @@
+<div class="container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger mt-4">
+    {{ errorMessage }}
+    <a routerLink="/orders" class="btn btn-sm btn-outline">Back to Orders</a>
+  </div>
+
+  <!-- Order Detail -->
+  <div *ngIf="order && !isLoading" class="order-detail">
+    <!-- Success Message -->
+    <div *ngIf="orderSuccess" class="alert alert-success">
+      <span class="material-icons">check_circle</span>
+      <div>
+        <strong>Order Placed Successfully!</strong>
+        <p>Thank you for your order. We'll update you when it's on the way.</p>
+      </div>
+    </div>
+
+    <div class="page-header">
+      <a routerLink="/orders" class="back-link">
+        <span class="material-icons">arrow_back</span>
+        Back to Orders
+      </a>
+      <div class="header-info">
+        <h1>Order #{{ order.id }}</h1>
+        <span class="order-date">Placed on {{ formatDate(order.createdAt) }}</span>
+      </div>
+    </div>
+
+    <div class="order-layout">
+      <div class="order-main">
+        <!-- Order Status Tracker -->
+        <div class="status-card" *ngIf="!isCancelled">
+          <h2>Order Status</h2>
+          <div class="status-tracker">
+            <div 
+              *ngFor="let status of orderStatuses; let i = index"
+              class="status-step"
+              [class.completed]="isStatusCompleted(i)"
+              [class.active]="isStatusActive(i)"
+            >
+              <div class="status-icon">
+                <span class="material-icons">{{ status.icon }}</span>
+              </div>
+              <span class="status-label">{{ status.label }}</span>
+              <div *ngIf="i < orderStatuses.length - 1" class="status-connector"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cancelled Status -->
+        <div class="status-card cancelled" *ngIf="isCancelled">
+          <div class="cancelled-status">
+            <span class="material-icons">cancel</span>
+            <h2>Order Cancelled</h2>
+            <p>This order has been cancelled.</p>
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="items-card">
+          <h2>Order Items</h2>
+          <div class="restaurant-header">
+            <span class="material-icons">restaurant</span>
+            <span>{{ order.restaurantName }}</span>
+          </div>
+          
+          <div class="items-list">
+            <div *ngFor="let item of order.items" class="order-item">
+              <div class="item-info">
+                <span class="item-quantity">{{ item.quantity }}x</span>
+                <span class="item-name">{{ item.menuItemName }}</span>
+              </div>
+              <span class="item-price">₹{{ item.price * item.quantity | number:'1.2-2' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Address -->
+        <div class="address-card">
+          <h2>Delivery Address</h2>
+          <p>{{ order.deliveryAddress }}</p>
+        </div>
+      </div>
+
+      <div class="order-sidebar">
+        <!-- Order Summary -->
+        <div class="summary-card">
+          <h3>Order Summary</h3>
+          
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>₹{{ order.totalAmount - 40 | number:'1.2-2' }}</span>
+          </div>
+          
+          <div class="summary-row">
+            <span>Delivery Fee</span>
+            <span>₹40.00</span>
+          </div>
+          
+          <hr class="divider">
+          
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>₹{{ order.totalAmount | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <!-- Payment Info -->
+        <div *ngIf="payment" class="payment-card">
+          <h3>Payment Details</h3>
+          <div class="payment-info">
+            <div class="payment-row">
+              <span>Method</span>
+              <span>{{ payment.paymentMethod | titlecase }}</span>
+            </div>
+            <div class="payment-row">
+              <span>Status</span>
+              <span class="payment-status" [ngClass]="'status-' + payment.status.toLowerCase()">
+                {{ payment.status | titlecase }}
+              </span>
+            </div>
+            <div class="payment-row">
+              <span>Transaction ID</span>
+              <span class="transaction-id">{{ payment.transactionId }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-card" *ngIf="canCancel">
+          <button class="btn btn-outline btn-block" (click)="cancelOrder()">
+            Cancel Order
+          </button>
+        </div>
+
+        <div class="help-card">
+          <h3>Need Help?</h3>
+          <p>Contact our support team</p>
+          <a href="mailto:support@fooddelivery.com" class="btn btn-secondary btn-block">
+            <span class="material-icons">support_agent</span>
+            Contact Support
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
